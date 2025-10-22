@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的课程 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/page.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../images/logo.png" alt="Logo" class="sidebar-logo">
+                <h3 id="sidebarTitle">用户面板</h3>
+            </div>
+            
+            <nav class="sidebar-menu" id="sidebarMenu">
+                <!-- 菜单将通过JavaScript动态生成 -->
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>我的课程</h1>
+                <div class="user-info">
+                    <span>欢迎，<span id="userName">用户</span></span>
+                </div>
+            </header>
+
+            <!-- 学期选择 -->
+            <section class="semester-section">
+                <div class="semester-selector">
+                    <label for="semesterSelect">选择学期：</label>
+                    <select id="semesterSelect" class="form-control">
+                        <option value="2024-1">2024年第1学期</option>
+                        <option value="2024-2" selected>2024年第2学期</option>
+                        <option value="2025-1">2025年第1学期</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- 课程统计 -->
+            <section class="course-stats">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-info">
+                            <h3 id="totalCourses">0</h3>
+                            <p>总课程数</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-info">
+                            <h3 id="totalCredits">0</h3>
+                            <p>总学分</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📖</div>
+                        <div class="stat-info">
+                            <h3 id="requiredCourses">0</h3>
+                            <p>必修课程</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-info">
+                            <h3 id="electiveCourses">0</h3>
+                            <p>选修课程</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 课程列表 -->
+            <section class="courses-section">
+                <div class="courses-container">
+                    <div class="courses-header">
+                        <h3>课程列表</h3>
+                        <div class="course-filters">
+                            <select id="typeFilter" class="form-control">
+                                <option value="">所有类型</option>
+                                <option value="必修">必修课</option>
+                                <option value="选修">选修课</option>
+                                <option value="实践">实践课</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="courses-grid" id="coursesGrid">
+                        <!-- 课程卡片将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 课程详情模态框 -->
+            <div class="modal" id="courseModal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>课程详情</h3>
+                        <button class="modal-close" onclick="hideCourseModal()">&times;</button>
+                    </div>
+                    <div class="modal-body" id="courseDetails">
+                        <!-- 课程详情内容 -->
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="hideCourseModal()">关闭</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        let currentUser = null;
+        let userCourses = [];
+        let filteredCourses = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查用户权限
+            currentUser = Auth.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // 初始化页面
+            initCoursesPage();
+            
+            // 绑定事件
+            bindEvents();
+            
+            // 加载课程数据
+            loadCoursesData();
+        });
+
+        function initCoursesPage() {
+            // 设置用户信息
+            document.getElementById('userName').textContent = currentUser.name;
+            
+            // 设置侧边栏
+            setupSidebar();
+        }
+
+        function setupSidebar() {
+            const sidebarTitle = document.getElementById('sidebarTitle');
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            
+            if (currentUser.role === 'student') {
+                sidebarTitle.textContent = '学生面板';
+                sidebarMenu.innerHTML = `
+                    <a href="student-dashboard.html">
+                        <i class="icon">📊</i> 仪表板
+                    </a>
+                    <a href="my-courses.html" class="active">
+                        <i class="icon">📚</i> 我的课程
+                    </a>
+                    <a href="my-grades.html">
+                        <i class="icon">📝</i> 我的成绩
+                    </a>
+                    <a href="course-schedule.html">
+                        <i class="icon">📅</i> 课程表
+                    </a>
+                    <a href="my-info.html">
+                        <i class="icon">👤</i> 个人信息
+                    </a>
+                    <a href="#" onclick="Auth.logout()">
+                        <i class="icon">🚪</i> 退出登录
+                    </a>
+                `;
+            } else if (currentUser.role === 'teacher') {
+                sidebarTitle.textContent = '教师面板';
+                sidebarMenu.innerHTML = `
+                    <a href="teacher-dashboard.html">
+                        <i class="icon">📊</i> 仪表板
+                    </a>
+                    <a href="my-courses.html" class="active">
+                        <i class="icon">📚</i> 我的课程
+                    </a>
+                    <a href="my-grades.html">
+                        <i class="icon">📝</i> 成绩管理
+                    </a>
+                    <a href="course-schedule.html">
+                        <i class="icon">📅</i> 课程安排
+                    </a>
+                    <a href="my-info.html">
+                        <i class="icon">👤</i> 个人信息
+                    </a>
+                    <a href="#" onclick="Auth.logout()">
+                        <i class="icon">🚪</i> 退出登录
+                    </a>
+                `;
+            }
+        }
+
+        function bindEvents() {
+            // 学期选择事件
+            document.getElementById('semesterSelect').addEventListener('change', loadCoursesData);
+            
+            // 课程类型筛选
+            document.getElementById('typeFilter').addEventListener('change', filterCourses);
+        }
+
+        function loadCoursesData() {
+            const allCourses = DataManager.courses.getAll();
+            const allStudents = DataManager.students.getAll();
+            const allTeachers = DataManager.teachers.getAll();
+            
+            if (currentUser.role === 'student') {
+                // 学生查看自己班级的课程
+                const studentData = allStudents.find(s => s.name === currentUser.name);
+                if (studentData) {
+                    userCourses = allCourses.filter(c => c.classId === studentData.classId);
+                }
+            } else if (currentUser.role === 'teacher') {
+                // 教师查看自己教授的课程
+                const teacherData = allTeachers.find(t => t.name === currentUser.name);
+                if (teacherData) {
+                    userCourses = allCourses.filter(c => c.teacherId === teacherData.id);
+                }
+            }
+            
+            // 为每个课程添加教师信息
+            userCourses.forEach(course => {
+                const teacher = allTeachers.find(t => t.id === course.teacherId);
+                course.teacherName = teacher ? teacher.name : '未知教师';
+                course.courseType = course.courseType || '必修';
+            });
+            
+            filteredCourses = [...userCourses];
+            renderCourses();
+            updateStats();
+        }
+
+        function filterCourses() {
+            const typeFilter = document.getElementById('typeFilter').value;
+            
+            filteredCourses = userCourses.filter(course => {
+                return !typeFilter || course.courseType === typeFilter;
+            });
+            
+            renderCourses();
+            updateStats();
+        }
+
+        function renderCourses() {
+            const container = document.getElementById('coursesGrid');
+            
+            if (filteredCourses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📚</div>
+                        <h3>暂无课程</h3>
+                        <p>当前学期还没有课程安排</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = filteredCourses.map(course => `
+                <div class="course-card" onclick="showCourseDetails(${course.id})">
+                    <div class="course-header">
+                        <h4 class="course-name">${course.courseName}</h4>
+                        <span class="course-type ${course.courseType}">${course.courseType}</span>
+                    </div>
+                    <div class="course-info">
+                        <div class="info-item">
+                            <span class="info-label">课程号：</span>
+                            <span class="info-value">${course.courseId}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">学分：</span>
+                            <span class="info-value">${course.credits}学分</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">教师：</span>
+                            <span class="info-value">${course.teacherName}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">课时：</span>
+                            <span class="info-value">${course.hours || 32}课时</span>
+                        </div>
+                    </div>
+                    <div class="course-actions">
+                        <button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); showCourseDetails(${course.id})">
+                            查看详情
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            const totalCourses = filteredCourses.length;
+            const totalCredits = filteredCourses.reduce((sum, course) => sum + course.credits, 0);
+            const requiredCourses = filteredCourses.filter(c => c.courseType === '必修').length;
+            const electiveCourses = filteredCourses.filter(c => c.courseType === '选修').length;
+            
+            document.getElementById('totalCourses').textContent = totalCourses;
+            document.getElementById('totalCredits').textContent = totalCredits;
+            document.getElementById('requiredCourses').textContent = requiredCourses;
+            document.getElementById('electiveCourses').textContent = electiveCourses;
+        }
+
+        function showCourseDetails(courseId) {
+            const course = userCourses.find(c => c.id === courseId);
+            if (!course) return;
+            
+            document.getElementById('courseDetails').innerHTML = `
+                <div class="course-detail-content">
+                    <div class="detail-section">
+                        <h4>基本信息</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">课程名称：</span>
+                                <span class="detail-value">${course.courseName}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">课程号：</span>
+                                <span class="detail-value">${course.courseId}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">课程类型：</span>
+                                <span class="detail-value course-type ${course.courseType}">${course.courseType}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">学分：</span>
+                                <span class="detail-value">${course.credits}学分</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">课时：</span>
+                                <span class="detail-value">${course.hours || 32}课时</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">授课教师：</span>
+                                <span class="detail-value">${course.teacherName}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4>课程描述</h4>
+                        <p class="course-description">
+                            ${course.description || '暂无课程描述'}
+                        </p>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4>教学安排</h4>
+                        <div class="schedule-info">
+                            <p><strong>学期：</strong> ${course.semester || '2024-2'}</p>
+                            <p><strong>上课时间：</strong> 周一、周三 14:00-15:40</p>
+                            <p><strong>上课地点：</strong> 教学楼A-201</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('courseModal').classList.add('show');
+        }
+
+        function hideCourseModal() {
+            document.getElementById('courseModal').classList.remove('show');
+        }
+
+        // 点击模态框外部关闭
+        document.getElementById('courseModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideCourseModal();
+            }
+        });
+    </script>
+
+    <style>
+        .semester-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .semester-selector {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .semester-selector label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .semester-selector select {
+            min-width: 200px;
+        }
+
+        .course-stats {
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+        }
+
+        .stat-info h3 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        .stat-info p {
+            margin: 0;
+            color: #666;
+        }
+
+        .courses-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .courses-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .course-filters {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem;
+        }
+
+        .course-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .course-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .course-name {
+            margin: 0;
+            color: #333;
+            font-size: 1.2rem;
+            flex: 1;
+        }
+
+        .course-type {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-left: 1rem;
+        }
+
+        .course-type.必修 {
+            background: #e8f5e8;
+            color: #27ae60;
+        }
+
+        .course-type.选修 {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .course-type.实践 {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .course-info {
+            margin-bottom: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.25rem 0;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .course-actions {
+            text-align: right;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+            grid-column: 1 / -1;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .course-detail-content {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .detail-section {
+            margin-bottom: 2rem;
+        }
+
+        .detail-section h4 {
+            color: #333;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .detail-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .course-description {
+            color: #666;
+            line-height: 1.6;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+        }
+
+        .schedule-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+        }
+
+        .schedule-info p {
+            margin: 0.5rem 0;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .courses-grid {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+
+            .course-header {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .course-type {
+                margin-left: 0;
+                align-self: flex-start;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .semester-selector {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员仪表板 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../images/logo.png" alt="Logo" class="sidebar-logo">
+                <h3>管理员面板</h3>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="admin-dashboard.html" class="active">
+                    <i class="icon">📊</i> 仪表板
+                </a>
+                <a href="student-management.html">
+                    <i class="icon">👨‍🎓</i> 学生管理
+                </a>
+                <a href="teacher-management.html">
+                    <i class="icon">👨‍🏫</i> 教师管理
+                </a>
+                <a href="class-management.html">
+                    <i class="icon">🏫</i> 班级管理
+                </a>
+                <a href="course-management.html">
+                    <i class="icon">📚</i> 课程管理
+                </a>
+                <a href="grade-management.html">
+                    <i class="icon">📝</i> 成绩管理
+                </a>
+                <a href="system-settings.html">
+                    <i class="icon">⚙️</i> 系统设置
+                </a>
+                <a href="reports.html">
+                    <i class="icon">📈</i> 统计报表
+                </a>
+                <a href="#" onclick="Auth.logout()">
+                    <i class="icon">🚪</i> 退出登录
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>管理员仪表板</h1>
+                <div class="user-info">
+                    <span>欢迎，<span id="userName">管理员</span></span>
+                    <span class="current-time" id="currentTime"></span>
+                </div>
+            </header>
+
+            <!-- 统计卡片 -->
+            <section class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍🎓</div>
+                    <div class="stat-info">
+                        <h3 id="totalStudents">0</h3>
+                        <p>学生总数</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍🏫</div>
+                    <div class="stat-info">
+                        <h3 id="totalTeachers">0</h3>
+                        <p>教师总数</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏫</div>
+                    <div class="stat-info">
+                        <h3 id="totalClasses">0</h3>
+                        <p>班级总数</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-info">
+                        <h3 id="totalCourses">0</h3>
+                        <p>课程总数</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 快速操作 -->
+            <section class="quick-actions">
+                <h2>快速操作</h2>
+                <div class="action-grid">
+                    <a href="student-add.html" class="action-card">
+                        <div class="action-icon">➕</div>
+                        <h4>添加学生</h4>
+                        <p>录入新学生信息</p>
+                    </a>
+                    <a href="teacher-add.html" class="action-card">
+                        <div class="action-icon">➕</div>
+                        <h4>添加教师</h4>
+                        <p>录入新教师信息</p>
+                    </a>
+                    <a href="class-add.html" class="action-card">
+                        <div class="action-icon">➕</div>
+                        <h4>创建班级</h4>
+                        <p>创建新的教学班级</p>
+                    </a>
+                    <a href="course-add.html" class="action-card">
+                        <div class="action-icon">➕</div>
+                        <h4>添加课程</h4>
+                        <p>添加新的课程信息</p>
+                    </a>
+                </div>
+            </section>
+
+            <!-- 最近活动 -->
+            <section class="recent-activities">
+                <h2>最近活动</h2>
+                <div class="activity-list" id="activityList">
+                    <div class="activity-item">
+                        <div class="activity-icon">👨‍🎓</div>
+                        <div class="activity-content">
+                            <p><strong>李小明</strong> 的信息已更新</p>
+                            <span class="activity-time">2小时前</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">📚</div>
+                        <div class="activity-content">
+                            <p>新课程 <strong>高等数学</strong> 已添加</p>
+                            <span class="activity-time">4小时前</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">📝</div>
+                        <div class="activity-content">
+                            <p><strong>张老师</strong> 提交了成绩单</p>
+                            <span class="activity-time">1天前</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 系统概览 -->
+            <section class="system-overview">
+                <div class="overview-grid">
+                    <div class="overview-card">
+                        <h3>学生分布</h3>
+                        <div class="chart-placeholder">
+                            <canvas id="studentChart" width="300" height="200"></canvas>
+                        </div>
+                    </div>
+                    <div class="overview-card">
+                        <h3>成绩统计</h3>
+                        <div class="grade-stats">
+                            <div class="grade-item">
+                                <span class="grade-label">优秀 (90-100)</span>
+                                <span class="grade-count">25%</span>
+                            </div>
+                            <div class="grade-item">
+                                <span class="grade-label">良好 (80-89)</span>
+                                <span class="grade-count">45%</span>
+                            </div>
+                            <div class="grade-item">
+                                <span class="grade-label">中等 (70-79)</span>
+                                <span class="grade-count">25%</span>
+                            </div>
+                            <div class="grade-item">
+                                <span class="grade-label">及格 (60-69)</span>
+                                <span class="grade-count">5%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>

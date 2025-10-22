@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系我们 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/page.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <img src="../images/logo.png" alt="学校Logo" class="logo-img">
+                <h1>学生管理系统</h1>
+            </div>
+            <nav class="nav">
+                <a href="../index.html" class="nav-link">首页</a>
+                <a href="login.html" class="nav-link">登录</a>
+                <a href="contact.html" class="nav-link active">联系我们</a>
+            </nav>
+        </header>
+
+        <main class="main">
+            <div class="page-header">
+                <h1>联系我们</h1>
+                <p>我们随时为您提供帮助和支持</p>
+            </div>
+
+            <section class="content-section">
+                <div class="section-content">
+                    <div class="contact-methods">
+                        <div class="card-grid">
+                            <div class="info-card">
+                                <h3>📞 电话支持</h3>
+                                <p><strong>技术支持热线：</strong>400-123-4567</p>
+                                <p><strong>客服热线：</strong>400-123-4568</p>
+                                <p><strong>服务时间：</strong>7×24小时</p>
+                                <p>遇到紧急问题可直接拨打电话获得即时帮助</p>
+                            </div>
+                            
+                            <div class="info-card">
+                                <h3>📧 邮件支持</h3>
+                                <p><strong>技术支持：</strong>tech@studentms.com</p>
+                                <p><strong>产品咨询：</strong>info@studentms.com</p>
+                                <p><strong>商务合作：</strong>business@studentms.com</p>
+                                <p>我们会在24小时内回复您的邮件</p>
+                            </div>
+                            
+                            <div class="info-card">
+                                <h3>💬 在线客服</h3>
+                                <p><strong>QQ群：</strong>123456789</p>
+                                <p><strong>微信群：</strong>扫描二维码加入</p>
+                                <p><strong>在线时间：</strong>周一至周五 9:00-18:00</p>
+                                <p>加入用户群与其他用户交流使用经验</p>
+                            </div>
+                            
+                            <div class="info-card">
+                                <h3>📍 办公地址</h3>
+                                <p><strong>总部地址：</strong></p>
+                                <p>北京市海淀区中关村大街123号</p>
+                                <p>科技大厦15层</p>
+                                <p><strong>邮编：</strong>100080</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2>在线留言</h2>
+                    <div class="form-section">
+                        <form id="contactForm" class="contact-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="name">姓名 *</label>
+                                    <input type="text" id="name" name="name" class="form-control" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="email">邮箱 *</label>
+                                    <input type="email" id="email" name="email" class="form-control" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="phone">联系电话</label>
+                                    <input type="tel" id="phone" name="phone" class="form-control">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="category">问题类型 *</label>
+                                    <select id="category" name="category" class="form-control" required>
+                                        <option value="">请选择问题类型</option>
+                                        <option value="technical">技术问题</option>
+                                        <option value="account">账户问题</option>
+                                        <option value="feature">功能建议</option>
+                                        <option value="bug">错误报告</option>
+                                        <option value="other">其他问题</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="subject">主题 *</label>
+                                <input type="text" id="subject" name="subject" class="form-control" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="message">详细描述 *</label>
+                                <textarea id="message" name="message" class="form-control" rows="6" required placeholder="请详细描述您遇到的问题或建议..."></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="agreement" required>
+                                    我已阅读并同意<a href="privacy.html" target="_blank">隐私政策</a>
+                                </label>
+                            </div>
+                            
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary">提交留言</button>
+                                <button type="reset" class="btn btn-secondary">重置表单</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <h2>常见问题快速解答</h2>
+                    <div class="quick-faq">
+                        <div class="faq-item">
+                            <h4>🔐 忘记密码怎么办？</h4>
+                            <p>请在登录页面点击"忘记密码"，输入注册邮箱获取重置链接。</p>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <h4>📱 系统支持手机访问吗？</h4>
+                            <p>是的，系统采用响应式设计，完美支持手机、平板等移动设备。</p>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <h4>🔄 如何更新个人信息？</h4>
+                            <p>登录后进入个人中心，点击"编辑资料"即可修改个人信息。</p>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <h4>📊 成绩什么时候更新？</h4>
+                            <p>成绩由任课教师录入，通常在考试结束后1-2周内更新。</p>
+                        </div>
+                    </div>
+
+                    <h2>服务承诺</h2>
+                    <div class="service-promise">
+                        <div class="promise-grid">
+                            <div class="promise-item">
+                                <h4>⚡ 快速响应</h4>
+                                <p>技术问题24小时内响应，一般问题1个工作日内解决</p>
+                            </div>
+                            
+                            <div class="promise-item">
+                                <h4>🛡️ 专业服务</h4>
+                                <p>专业的技术团队，丰富的教育信息化经验</p>
+                            </div>
+                            
+                            <div class="promise-item">
+                                <h4>🔒 数据安全</h4>
+                                <p>严格的数据保护措施，确保用户信息安全</p>
+                            </div>
+                            
+                            <div class="promise-item">
+                                <h4>📈 持续改进</h4>
+                                <p>根据用户反馈持续优化产品功能和用户体验</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2>工作时间</h2>
+                    <div class="work-schedule">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>服务类型</th>
+                                    <th>工作时间</th>
+                                    <th>联系方式</th>
+                                    <th>响应时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>紧急技术支持</td>
+                                    <td>7×24小时</td>
+                                    <td>400-123-4567</td>
+                                    <td>立即响应</td>
+                                </tr>
+                                <tr>
+                                    <td>一般技术咨询</td>
+                                    <td>周一至周五 9:00-18:00</td>
+                                    <td>tech@studentms.com</td>
+                                    <td>4小时内</td>
+                                </tr>
+                                <tr>
+                                    <td>产品咨询</td>
+                                    <td>周一至周五 9:00-18:00</td>
+                                    <td>info@studentms.com</td>
+                                    <td>24小时内</td>
+                                </tr>
+                                <tr>
+                                    <td>商务合作</td>
+                                    <td>周一至周五 9:00-17:00</td>
+                                    <td>business@studentms.com</td>
+                                    <td>48小时内</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 学生管理系统. 版权所有.</p>
+            <div class="footer-links">
+                <a href="help.html">帮助中心</a>
+                <a href="contact.html">联系我们</a>
+                <a href="privacy.html">隐私政策</a>
+            </div>
+        </footer>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                category: formData.get('category'),
+                subject: formData.get('subject'),
+                message: formData.get('message')
+            };
+            
+            // 模拟提交
+            Utils.showMessage('留言提交成功！我们会尽快回复您。', 'success');
+            this.reset();
+        });
+    </script>
+</body>
+</html>

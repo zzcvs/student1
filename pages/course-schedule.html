@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程表 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/schedule.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../images/logo.png" alt="Logo" class="sidebar-logo">
+                <h3 id="sidebarTitle">用户面板</h3>
+            </div>
+            
+            <nav class="sidebar-menu" id="sidebarMenu">
+                <!-- 菜单将通过JavaScript动态生成 -->
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1 id="pageTitle">课程表</h1>
+                <div class="header-actions">
+                    <select id="weekSelector" class="form-control">
+                        <option value="current">本周</option>
+                        <option value="next">下周</option>
+                        <option value="prev">上周</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="printSchedule()">🖨️ 打印课程表</button>
+                </div>
+            </header>
+
+            <!-- 周信息 -->
+            <section class="week-info">
+                <div class="week-display">
+                    <h3 id="weekTitle">第1周 (2024年9月2日 - 2024年9月8日)</h3>
+                    <div class="week-navigation">
+                        <button class="btn btn-secondary" onclick="changeWeek(-1)">← 上一周</button>
+                        <button class="btn btn-secondary" onclick="changeWeek(0)">本周</button>
+                        <button class="btn btn-secondary" onclick="changeWeek(1)">下一周 →</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 课程表 -->
+            <section class="schedule-section">
+                <div class="schedule-container">
+                    <table class="schedule-table" id="scheduleTable">
+                        <thead>
+                            <tr>
+                                <th class="time-header">时间</th>
+                                <th>周一</th>
+                                <th>周二</th>
+                                <th>周三</th>
+                                <th>周四</th>
+                                <th>周五</th>
+                                <th>周六</th>
+                                <th>周日</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleBody">
+                            <!-- 课程表内容将通过JavaScript动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 今日课程 -->
+            <section class="today-courses">
+                <div class="today-container">
+                    <h3>今日课程</h3>
+                    <div class="today-list" id="todayList">
+                        <!-- 今日课程将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 课程统计 -->
+            <section class="course-stats">
+                <div class="stats-container">
+                    <h3>本周课程统计</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalCourses">0</div>
+                            <div class="stat-label">总课程数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalHours">0</div>
+                            <div class="stat-label">总课时</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="busyDays">0</div>
+                            <div class="stat-label">有课天数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="freeTime">0</div>
+                            <div class="stat-label">空闲时段</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        let currentUser = null;
+        let currentWeek = 0; // 0表示本周，-1表示上周，1表示下周
+        let scheduleData = [];
+
+        // 时间段配置
+        const timeSlots = [
+            { period: 1, time: '08:00-08:45', label: '第1节' },
+            { period: 2, time: '08:55-09:40', label: '第2节' },
+            { period: 3, time: '10:00-10:45', label: '第3节' },
+            { period: 4, time: '10:55-11:40', label: '第4节' },
+            { period: 5, time: '14:00-14:45', label: '第5节' },
+            { period: 6, time: '14:55-15:40', label: '第6节' },
+            { period: 7, time: '16:00-16:45', label: '第7节' },
+            { period: 8, time: '16:55-17:40', label: '第8节' },
+            { period: 9, time: '19:00-19:45', label: '第9节' },
+            { period: 10, time: '19:55-20:40', label: '第10节' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查用户权限
+            currentUser = Auth.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // 初始化页面
+            initSchedulePage();
+            
+            // 绑定事件
+            bindEvents();
+            
+            // 加载课程表数据
+            loadScheduleData();
+        });
+
+        function initSchedulePage() {
+            // 设置侧边栏
+            setupSidebar();
+            
+            // 设置周信息
+            updateWeekInfo();
+        }
+
+        function setupSidebar() {
+            const sidebarTitle = document.getElementById('sidebarTitle');
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            
+            let menuItems = [];
+            
+            if (currentUser.role === 'admin') {
+                sidebarTitle.textContent = '管理员面板';
+                menuItems = [
+                    { href: 'admin-dashboard.html', icon: '📊', text: '仪表板' },
+                    { href: 'student-management.html', icon: '👨‍🎓', text: '学生管理' },
+                    { href: 'teacher-management.html', icon: '👨‍🏫', text: '教师管理' },
+                    { href: 'class-management.html', icon: '🏫', text: '班级管理' },
+                    { href: 'course-management.html', icon: '📚', text: '课程管理' },
+                    { href: 'grade-management.html', icon: '📝', text: '成绩管理' },
+                    { href: 'course-schedule.html', icon: '📅', text: '课程表', active: true },
+                    { href: 'my-info.html', icon: '👤', text: '个人信息' }
+                ];
+            } else if (currentUser.role === 'teacher') {
+                sidebarTitle.textContent = '教师面板';
+                menuItems = [
+                    { href: 'teacher-dashboard.html', icon: '📊', text: '仪表板' },
+                    { href: 'my-grades.html', icon: '📝', text: '成绩管理' },
+                    { href: 'course-schedule.html', icon: '📅', text: '课程安排', active: true },
+                    { href: 'my-info.html', icon: '👤', text: '个人信息' }
+                ];
+            } else if (currentUser.role === 'student') {
+                sidebarTitle.textContent = '学生面板';
+                menuItems = [
+                    { href: 'student-dashboard.html', icon: '📊', text: '仪表板' },
+                    { href: 'my-grades.html', icon: '📝', text: '我的成绩' },
+                    { href: 'course-schedule.html', icon: '📅', text: '课程表', active: true },
+                    { href: 'my-info.html', icon: '👤', text: '个人信息' }
+                ];
+            }
+            
+            sidebarMenu.innerHTML = menuItems.map(item => `
+                <a href="${item.href}" ${item.active ? 'class="active"' : ''}>
+                    <i class="icon">${item.icon}</i> ${item.text}
+                </a>
+            `).join('') + `
+                <a href="#" onclick="Auth.logout()">
+                    <i class="icon">🚪</i> 退出登录
+                </a>
+            `;
+        }
+
+        function bindEvents() {
+            document.getElementById('weekSelector').addEventListener('change', function() {
+                const value = this.value;
+                if (value === 'current') currentWeek = 0;
+                else if (value === 'next') currentWeek = 1;
+                else if (value === 'prev') currentWeek = -1;
+                
+                updateWeekInfo();
+                renderSchedule();
+            });
+        }
+
+        function updateWeekInfo() {
+            const today = new Date();
+            const weekStart = new Date(today);
+            weekStart.setDate(today.getDate() - today.getDay() + 1 + (currentWeek * 7)); // 周一
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekStart.getDate() + 6); // 周日
+            
+            const weekNumber = getWeekNumber(weekStart);
+            const startStr = weekStart.toLocaleDateString('zh-CN');
+            const endStr = weekEnd.toLocaleDateString('zh-CN');
+            
+            document.getElementById('weekTitle').textContent = 
+                `第${weekNumber}周 (${startStr} - ${endStr})`;
+        }
+
+        function getWeekNumber(date) {
+            // 简单计算周数，假设学期从9月1日开始
+            const semesterStart = new Date(2024, 8, 1); // 9月1日
+            const diffTime = date.getTime() - semesterStart.getTime();
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return Math.ceil(diffDays / 7);
+        }
+
+        function changeWeek(offset) {
+            if (offset === 0) {
+                currentWeek = 0;
+            } else {
+                currentWeek += offset;
+            }
+            
+            // 更新选择器
+            const selector = document.getElementById('weekSelector');
+            if (currentWeek === 0) selector.value = 'current';
+            else if (currentWeek === 1) selector.value = 'next';
+            else if (currentWeek === -1) selector.value = 'prev';
+            else selector.value = '';
+            
+            updateWeekInfo();
+            renderSchedule();
+        }
+
+        function loadScheduleData() {
+            // 模拟课程表数据
+            scheduleData = generateMockSchedule();
+            renderSchedule();
+            renderTodayCourses();
+            updateStats();
+        }
+
+        function generateMockSchedule() {
+            const courses = DataManager.courses.getAll();
+            const mockSchedule = [];
+            
+            // 为每个课程生成课程表安排
+            courses.forEach((course, index) => {
+                const dayOfWeek = (index % 5) + 1; // 周一到周五
+                const period = (index % 4) + 1; // 第1-4节课
+                
+                mockSchedule.push({
+                    courseId: course.id,
+                    courseName: course.courseName,
+                    teacherName: getTeacherName(course.teacherId),
+                    classroom: `教学楼${Math.floor(Math.random() * 3) + 1}-${Math.floor(Math.random() * 20) + 101}`,
+                    dayOfWeek: dayOfWeek,
+                    period: period,
+                    weeks: '1-16周'
+                });
+            });
+            
+            return mockSchedule;
+        }
+
+        function getTeacherName(teacherId) {
+            const teacher = DataManager.teachers.getById(teacherId);
+            return teacher ? teacher.name : '未知教师';
+        }
+
+        function renderSchedule() {
+            const tbody = document.getElementById('scheduleBody');
+            
+            tbody.innerHTML = timeSlots.map(slot => {
+                const row = `
+                    <tr>
+                        <td class="time-cell">
+                            <div class="time-period">${slot.label}</div>
+                            <div class="time-range">${slot.time}</div>
+                        </td>
+                        ${[1, 2, 3, 4, 5, 6, 7].map(day => {
+                            const course = scheduleData.find(c => 
+                                c.dayOfWeek === day && c.period === slot.period
+                            );
+                            
+                            if (course) {
+                                return `
+                                    <td class="course-cell">
+                                        <div class="course-info">
+                                            <div class="course-name">${course.courseName}</div>
+                                            <div class="course-teacher">${course.teacherName}</div>
+                                            <div class="course-location">${course.classroom}</div>
+                                        </div>
+                                    </td>
+                                `;
+                            } else {
+                                return '<td class="empty-cell"></td>';
+                            }
+                        }).join('')}
+                    </tr>
+                `;
+                return row;
+            }).join('');
+        }
+
+        function renderTodayCourses() {
+            const today = new Date();
+            const dayOfWeek = today.getDay() || 7; // 周日为7
+            
+            const todayCourses = scheduleData.filter(c => c.dayOfWeek === dayOfWeek);
+            const container = document.getElementById('todayList');
+            
+            if (todayCourses.length === 0) {
+                container.innerHTML = '<div class="no-courses">今天没有课程安排</div>';
+                return;
+            }
+            
+            container.innerHTML = todayCourses
+                .sort((a, b) => a.period - b.period)
+                .map(course => {
+                    const timeSlot = timeSlots.find(t => t.period === course.period);
+                    return `
+                        <div class="today-course">
+                            <div class="course-time">${timeSlot ? timeSlot.time : ''}</div>
+                            <div class="course-details">
+                                <div class="course-name">${course.courseName}</div>
+                                <div class="course-meta">
+                                    ${course.teacherName} · ${course.classroom}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        function updateStats() {
+            const totalCourses = scheduleData.length;
+            const totalHours = totalCourses * 2; // 假设每节课2课时
+            const busyDays = new Set(scheduleData.map(c => c.dayOfWeek)).size;
+            const totalSlots = 7 * timeSlots.length; // 7天 * 10个时段
+            const freeTime = totalSlots - totalCourses;
+            
+            document.getElementById('totalCourses').textContent = totalCourses;
+            document.getElementById('totalHours').textContent = totalHours;
+            document.getElementById('busyDays').textContent = busyDays;
+            document.getElementById('freeTime').textContent = freeTime;
+        }
+
+        function printSchedule() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教师管理 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/management.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../images/logo.png" alt="Logo" class="sidebar-logo">
+                <h3>管理员面板</h3>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="admin-dashboard.html">
+                    <i class="icon">📊</i> 仪表板
+                </a>
+                <a href="student-management.html">
+                    <i class="icon">👨‍🎓</i> 学生管理
+                </a>
+                <a href="teacher-management.html" class="active">
+                    <i class="icon">👨‍🏫</i> 教师管理
+                </a>
+                <a href="class-management.html">
+                    <i class="icon">🏫</i> 班级管理
+                </a>
+                <a href="course-management.html">
+                    <i class="icon">📚</i> 课程管理
+                </a>
+                <a href="grade-management.html">
+                    <i class="icon">📝</i> 成绩管理
+                </a>
+                <a href="system-settings.html">
+                    <i class="icon">⚙️</i> 系统设置
+                </a>
+                <a href="reports.html">
+                    <i class="icon">📈</i> 统计报表
+                </a>
+                <a href="#" onclick="Auth.logout()">
+                    <i class="icon">🚪</i> 退出登录
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>教师管理</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="showAddModal()">
+                        ➕ 添加教师
+                    </button>
+                </div>
+            </header>
+
+            <!-- 搜索和筛选 -->
+            <section class="search-section">
+                <div class="search-form">
+                    <div class="form-group">
+                        <input type="text" id="searchInput" class="form-control" placeholder="搜索教师姓名或工号...">
+                    </div>
+                    <div class="form-group">
+                        <select id="subjectFilter" class="form-control">
+                            <option value="">所有学科</option>
+                            <option value="数学">数学</option>
+                            <option value="英语">英语</option>
+                            <option value="计算机">计算机</option>
+                            <option value="物理">物理</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <select id="genderFilter" class="form-control">
+                            <option value="">所有性别</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" onclick="resetFilters()">重置</button>
+                </div>
+            </section>
+
+            <!-- 教师列表 -->
+            <section class="data-section">
+                <div class="table-container">
+                    <table class="table" id="teachersTable">
+                        <thead>
+                            <tr>
+                                <th>工号</th>
+                                <th>姓名</th>
+                                <th>性别</th>
+                                <th>年龄</th>
+                                <th>学科</th>
+                                <th>联系电话</th>
+                                <th>邮箱</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teachersTableBody">
+                            <!-- 数据将通过JavaScript动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="pagination" id="pagination">
+                    <!-- 分页将通过JavaScript动态生成 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 添加/编辑教师模态框 -->
+    <div class="modal" id="teacherModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加教师</h3>
+                <button class="modal-close" onclick="hideModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="teacherForm">
+                    <input type="hidden" id="teacherId" name="id">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherIdInput">工号 *</label>
+                            <input type="text" id="teacherIdInput" name="teacherId" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherName">姓名 *</label>
+                            <input type="text" id="teacherName" name="name" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherGender">性别 *</label>
+                            <select id="teacherGender" name="gender" class="form-control" required>
+                                <option value="">请选择</option>
+                                <option value="男">男</option>
+                                <option value="女">女</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherAge">年龄 *</label>
+                            <input type="number" id="teacherAge" name="age" class="form-control" min="22" max="65" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherSubject">学科 *</label>
+                            <select id="teacherSubject" name="subject" class="form-control" required>
+                                <option value="">请选择学科</option>
+                                <option value="数学">数学</option>
+                                <option value="英语">英语</option>
+                                <option value="计算机">计算机</option>
+                                <option value="物理">物理</option>
+                                <option value="化学">化学</option>
+                                <option value="语文">语文</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherPhone">联系电话</label>
+                            <input type="tel" id="teacherPhone" name="phone" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="teacherEmail">邮箱</label>
+                        <input type="email" id="teacherEmail" name="email" class="form-control">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="hideModal()">取消</button>
+                <button type="button" class="btn btn-primary" onclick="saveTeacher()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 查看教师详情模态框 -->
+    <div class="modal" id="viewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>教师详情</h3>
+                <button class="modal-close" onclick="hideViewModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="teacher-details" id="teacherDetails">
+                    <!-- 教师详情将通过JavaScript动态加载 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="hideViewModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/teacher-management.js"></script>
+</body>
+</html>

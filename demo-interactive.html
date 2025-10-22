@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交互性演示 - 学生管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .demo-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .demo-section {
+            margin-bottom: 3rem;
+            padding: 2rem;
+            border: 2px solid #eee;
+            border-radius: 8px;
+        }
+        
+        .demo-title {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+        
+        .demo-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .demo-result {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+            min-height: 100px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .operation-log {
+            background: #e8f5e8;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        
+        .data-display {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .record-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .record-item:last-child {
+            border-bottom: none;
+        }
+        
+        .record-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .search-box {
+            width: 100%;
+            max-width: 300px;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1 style="text-align: center; color: #333; margin-bottom: 2rem;">
+            🔄 交互性和数据库操作演示
+        </h1>
+        
+        <!-- 数据输入演示 -->
+        <div class="demo-section">
+            <h2 class="demo-title">📊 数据输入功能</h2>
+            <p>演示如何添加新的学生记录到数据库</p>
+            
+            <div class="demo-actions">
+                <input type="text" id="studentName" placeholder="学生姓名" class="form-control" style="width: 150px;">
+                <input type="text" id="studentId" placeholder="学号" class="form-control" style="width: 120px;">
+                <select id="studentGender" class="form-control" style="width: 100px;">
+                    <option value="">性别</option>
+                    <option value="男">男</option>
+                    <option value="女">女</option>
+                </select>
+                <input type="number" id="studentAge" placeholder="年龄" class="form-control" style="width: 80px;">
+                <button class="btn btn-primary" onclick="addStudent()">➕ 添加学生</button>
+            </div>
+            
+            <div class="demo-result" id="addResult">
+                <strong>操作结果将显示在这里...</strong>
+            </div>
+        </div>
+        
+        <!-- 数据查询演示 -->
+        <div class="demo-section">
+            <h2 class="demo-title">🔍 数据查询功能</h2>
+            <p>演示实时搜索和筛选功能</p>
+            
+            <input type="text" id="searchInput" placeholder="搜索学生姓名或学号..." class="search-box" oninput="searchStudents()">
+            
+            <div class="demo-actions">
+                <select id="genderFilter" class="form-control" onchange="filterStudents()">
+                    <option value="">所有性别</option>
+                    <option value="男">男</option>
+                    <option value="女">女</option>
+                </select>
+                <button class="btn btn-secondary" onclick="showAllStudents()">显示所有</button>
+                <button class="btn btn-info" onclick="getStatistics()">📈 获取统计</button>
+            </div>
+            
+            <div class="demo-result">
+                <div id="searchResult">
+                    <strong>搜索结果将显示在这里...</strong>
+                </div>
+                <div class="stats-grid" id="statsGrid" style="display: none;">
+                    <div class="stat-box">
+                        <span class="stat-number" id="totalCount">0</span>
+                        <span class="stat-label">总学生数</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" id="maleCount">0</span>
+                        <span class="stat-label">男学生</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" id="femaleCount">0</span>
+                        <span class="stat-label">女学生</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" id="avgAge">0</span>
+                        <span class="stat-label">平均年龄</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 数据修改演示 -->
+        <div class="demo-section">
+            <h2 class="demo-title">✏️ 数据修改功能</h2>
+            <p>演示如何修改和删除数据库中的记录</p>
+            
+            <div class="data-display" id="studentList">
+                <strong>学生列表将显示在这里...</strong>
+            </div>
+        </div>
+        
+        <!-- 操作日志 -->
+        <div class="demo-section">
+            <h2 class="demo-title">📝 操作日志</h2>
+            <p>实时显示所有数据库操作</p>
+            
+            <div class="demo-result" id="operationLog">
+                <div class="operation-log">系统已初始化，等待操作...</div>
+            </div>
+            
+            <div class="demo-actions">
+                <button class="btn btn-secondary" onclick="clearLog()">清空日志</button>
+                <button class="btn btn-info" onclick="exportData()">📤 导出数据</button>
+                <button class="btn btn-warning" onclick="resetData()">🔄 重置数据</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script>
+        // 操作日志
+        let operationCount = 0;
+        
+        function logOperation(operation, details) {
+            operationCount++;
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = 'operation-log';
+            logEntry.innerHTML = `[${timestamp}] #${operationCount} ${operation}: ${details}`;
+            
+            const logContainer = document.getElementById('operationLog');
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        // 添加学生
+        function addStudent() {
+            const name = document.getElementById('studentName').value.trim();
+            const studentId = document.getElementById('studentId').value.trim();
+            const gender = document.getElementById('studentGender').value;
+            const age = parseInt(document.getElementById('studentAge').value);
+            
+            if (!name || !studentId || !gender || !age) {
+                showResult('addResult', '❌ 请填写完整信息', 'error');
+                logOperation('添加学生失败', '信息不完整');
+                return;
+            }
+            
+            // 检查学号是否已存在
+            const existing = DataManager.students.getByStudentId(studentId);
+            if (existing) {
+                showResult('addResult', '❌ 学号已存在', 'error');
+                logOperation('添加学生失败', `学号 ${studentId} 已存在`);
+                return;
+            }
+            
+            // 添加到数据库
+            const newStudent = {
+                studentId: studentId,
+                name: name,
+                gender: gender,
+                age: age,
+                classId: 1, // 默认班级
+                phone: '',
+                email: ''
+            };
+            
+            const result = DataManager.students.add(newStudent);
+            
+            showResult('addResult', `✅ 成功添加学生: ${name} (${studentId})`, 'success');
+            logOperation('添加学生', `${name} (${studentId}), 性别: ${gender}, 年龄: ${age}`);
+            
+            // 清空表单
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentId').value = '';
+            document.getElementById('studentGender').value = '';
+            document.getElementById('studentAge').value = '';
+            
+            // 刷新学生列表
+            showAllStudents();
+        }
+        
+        // 搜索学生
+        function searchStudents() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const students = DataManager.students.getAll();
+            
+            const filtered = students.filter(student => 
+                student.name.toLowerCase().includes(searchTerm) ||
+                student.studentId.toLowerCase().includes(searchTerm)
+            );
+            
+            displaySearchResults(filtered);
+            logOperation('搜索学生', `关键词: "${searchTerm}", 找到 ${filtered.length} 条记录`);
+        }
+        
+        // 按性别筛选
+        function filterStudents() {
+            const gender = document.getElementById('genderFilter').value;
+            const students = DataManager.students.getAll();
+            
+            const filtered = gender ? students.filter(s => s.gender === gender) : students;
+            
+            displaySearchResults(filtered);
+            logOperation('筛选学生', `性别: ${gender || '全部'}, 找到 ${filtered.length} 条记录`);
+        }
+        
+        // 显示搜索结果
+        function displaySearchResults(students) {
+            const container = document.getElementById('searchResult');
+            
+            if (students.length === 0) {
+                container.innerHTML = '<strong>未找到匹配的学生</strong>';
+                return;
+            }
+            
+            const html = students.map(student => `
+                <div class="record-item">
+                    <span><strong>${student.name}</strong> (${student.studentId}) - ${student.gender}, ${student.age}岁</span>
+                </div>
+            `).join('');
+            
+            container.innerHTML = `<strong>找到 ${students.length} 条记录:</strong><br><br>${html}`;
+        }
+        
+        // 显示所有学生
+        function showAllStudents() {
+            const students = DataManager.students.getAll();
+            const container = document.getElementById('studentList');
+            
+            if (students.length === 0) {
+                container.innerHTML = '<strong>暂无学生记录</strong>';
+                return;
+            }
+            
+            const html = students.map(student => `
+                <div class="record-item">
+                    <span><strong>${student.name}</strong> (${student.studentId}) - ${student.gender}, ${student.age}岁</span>
+                    <div class="record-actions">
+                        <button class="btn btn-sm btn-warning" onclick="editStudent(${student.id})">✏️ 编辑</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteStudent(${student.id})">🗑️ 删除</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = html;
+            logOperation('查询学生', `显示所有学生，共 ${students.length} 条记录`);
+        }
+        
+        // 编辑学生
+        function editStudent(id) {
+            const student = DataManager.students.getById(id);
+            if (!student) return;
+            
+            const newName = prompt('请输入新姓名:', student.name);
+            if (newName && newName !== student.name) {
+                DataManager.students.update(id, { name: newName });
+                showAllStudents();
+                logOperation('修改学生', `ID: ${id}, 姓名: ${student.name} → ${newName}`);
+                showResult('addResult', `✅ 成功修改学生姓名: ${newName}`, 'success');
+            }
+        }
+        
+        // 删除学生
+        function deleteStudent(id) {
+            const student = DataManager.students.getById(id);
+            if (!student) return;
+            
+            if (confirm(`确定要删除学生 "${student.name}" 吗？`)) {
+                DataManager.students.delete(id);
+                showAllStudents();
+                logOperation('删除学生', `${student.name} (${student.studentId})`);
+                showResult('addResult', `✅ 成功删除学生: ${student.name}`, 'success');
+            }
+        }
+        
+        // 获取统计信息
+        function getStatistics() {
+            const students = DataManager.students.getAll();
+            const total = students.length;
+            const male = students.filter(s => s.gender === '男').length;
+            const female = students.filter(s => s.gender === '女').length;
+            const avgAge = total > 0 ? (students.reduce((sum, s) => sum + s.age, 0) / total).toFixed(1) : 0;
+            
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('maleCount').textContent = male;
+            document.getElementById('femaleCount').textContent = female;
+            document.getElementById('avgAge').textContent = avgAge;
+            
+            document.getElementById('statsGrid').style.display = 'grid';
+            
+            logOperation('统计分析', `总数: ${total}, 男: ${male}, 女: ${female}, 平均年龄: ${avgAge}`);
+        }
+        
+        // 显示结果
+        function showResult(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            const color = type === 'success' ? '#27ae60' : type === 'error' ? '#e74c3c' : '#333';
+            container.innerHTML = `<strong style="color: ${color}">${message}</strong>`;
+        }
+        
+        // 清空日志
+        function clearLog() {
+            document.getElementById('operationLog').innerHTML = '<div class="operation-log">日志已清空</div>';
+            operationCount = 0;
+        }
+        
+        // 导出数据
+        function exportData() {
+            const students = DataManager.students.getAll();
+            const data = JSON.stringify(students, null, 2);
+            
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `students_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            
+            logOperation('导出数据', `导出 ${students.length} 条学生记录`);
+        }
+        
+        // 重置数据
+        function resetData() {
+            if (confirm('确定要重置所有数据吗？这将删除所有添加的学生记录！')) {
+                // 重置为初始数据
+                DB.students = [
+                    { id: 1, studentId: '2024001', name: '李小明', gender: '男', age: 20, classId: 1, phone: '13800138001', email: 'lixiaoming@email.com' },
+                    { id: 2, studentId: '2024002', name: '王小红', gender: '女', age: 19, classId: 1, phone: '13800138002', email: 'wangxiaohong@email.com' },
+                    { id: 3, studentId: '2024003', name: '张三', gender: '男', age: 21, classId: 2, phone: '13800138003', email: 'zhangsan@email.com' },
+                    { id: 4, studentId: '2024004', name: '李四', gender: '女', age: 20, classId: 2, phone: '13800138004', email: 'lisi@email.com' }
+                ];
+                
+                showAllStudents();
+                logOperation('重置数据', '恢复到初始状态，包含4条示例记录');
+                showResult('addResult', '✅ 数据已重置到初始状态', 'success');
+            }
+        }
+        
+        // 页面加载时显示所有学生
+        document.addEventListener('DOMContentLoaded', function() {
+            showAllStudents();
+            logOperation('系统初始化', '演示页面加载完成');
+        });
+    </script>
+</body>
+</html>

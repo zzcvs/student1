@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教师档案 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/page.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../images/logo.png" alt="Logo" class="sidebar-logo">
+                <h3 id="sidebarTitle">管理员面板</h3>
+            </div>
+            
+            <nav class="sidebar-menu" id="sidebarMenu">
+                <!-- 菜单将通过JavaScript动态生成 -->
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>教师档案</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="editProfile()">✏️ 编辑档案</button>
+                    <button class="btn btn-secondary" onclick="printProfile()">🖨️ 打印档案</button>
+                </div>
+            </header>
+
+            <!-- 教师基本信息 -->
+            <section class="profile-section">
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            <img src="../images/default-teacher.png" alt="教师头像" id="teacherAvatar">
+                        </div>
+                        <div class="profile-basic">
+                            <h2 id="teacherName">教师姓名</h2>
+                            <p id="teacherId">工号：T001</p>
+                            <p id="teacherSubject">学科：数学</p>
+                            <div class="profile-status">
+                                <span class="status-badge status-active">在职</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 详细信息 -->
+            <section class="details-section">
+                <div class="details-grid">
+                    <!-- 个人信息 -->
+                    <div class="detail-card">
+                        <h3>个人信息</h3>
+                        <div class="info-list" id="personalInfo">
+                            <!-- 个人信息内容 -->
+                        </div>
+                    </div>
+
+                    <!-- 教学信息 -->
+                    <div class="detail-card">
+                        <h3>教学信息</h3>
+                        <div class="info-list" id="teachingInfo">
+                            <!-- 教学信息内容 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        let currentUser = null;
+        let teacherData = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            currentUser = Auth.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            initProfilePage();
+            loadTeacherProfile();
+        });
+
+        function initProfilePage() {
+            setupSidebar();
+        }
+
+        function setupSidebar() {
+            const sidebarTitle = document.getElementById('sidebarTitle');
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            
+            if (currentUser.role === 'admin') {
+                sidebarTitle.textContent = '管理员面板';
+                sidebarMenu.innerHTML = `
+                    <a href="admin-dashboard.html">
+                        <i class="icon">📊</i> 仪表板
+                    </a>
+                    <a href="teacher-management.html">
+                        <i class="icon">👨‍🏫</i> 教师管理
+                    </a>
+                    <a href="teacher-profile.html" class="active">
+                        <i class="icon">👤</i> 教师档案
+                    </a>
+                    <a href="#" onclick="Auth.logout()">
+                        <i class="icon">🚪</i> 退出登录
+                    </a>
+                `;
+            }
+        }
+
+        function loadTeacherProfile() {
+            // 从URL参数获取教师ID，如果没有则显示当前用户
+            const urlParams = new URLSearchParams(window.location.search);
+            const teacherId = urlParams.get('id');
+            
+            const allTeachers = DataManager.teachers.getAll();
+            
+            if (teacherId) {
+                teacherData = allTeachers.find(t => t.id == teacherId);
+            } else if (currentUser.role === 'teacher') {
+                teacherData = allTeachers.find(t => t.name === currentUser.name);
+            }
+            
+            if (!teacherData) {
+                Utils.showMessage('未找到教师信息', 'error');
+                return;
+            }
+            
+            renderProfile();
+        }
+
+        function renderProfile() {
+            // 基本信息
+            document.getElementById('teacherName').textContent = teacherData.name;
+            document.getElementById('teacherId').textContent = `工号：${teacherData.teacherId}`;
+            document.getElementById('teacherSubject').textContent = `学科：${teacherData.subject}`;
+            
+            // 个人信息
+            document.getElementById('personalInfo').innerHTML = `
+                <div class="info-item">
+                    <span class="info-label">姓名：</span>
+                    <span class="info-value">${teacherData.name}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">工号：</span>
+                    <span class="info-value">${teacherData.teacherId}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">性别：</span>
+                    <span class="info-value">${teacherData.gender}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">年龄：</span>
+                    <span class="info-value">${teacherData.age}岁</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">联系电话：</span>
+                    <span class="info-value">${teacherData.phone || '未填写'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">邮箱：</span>
+                    <span class="info-value">${teacherData.email || '未填写'}</span>
+                </div>
+            `;
+            
+            // 教学信息
+            const allCourses = DataManager.courses.getAll();
+            const teacherCourses = allCourses.filter(c => c.teacherId === teacherData.id);
+            
+            document.getElementById('teachingInfo').innerHTML = `
+                <div class="info-item">
+                    <span class="info-label">主要学科：</span>
+                    <span class="info-value">${teacherData.subject}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">授课门数：</span>
+                    <span class="info-value">${teacherCourses.length}门</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">入职时间：</span>
+                    <span class="info-value">2020年9月</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">职称：</span>
+                    <span class="info-value">讲师</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">学历：</span>
+                    <span class="info-value">硕士研究生</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">状态：</span>
+                    <span class="info-value">
+                        <span class="status-badge status-active">在职</span>
+                    </span>
+                </div>
+            `;
+        }
+
+        function editProfile() {
+            Utils.showMessage('编辑功能开发中...', 'info');
+        }
+
+        function printProfile() {
+            window.print();
+        }
+    </script>
+
+    <style>
+        .profile-section {
+            margin-bottom: 2rem;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .profile-avatar {
+            margin-right: 2rem;
+        }
+
+        .profile-avatar img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid white;
+        }
+
+        .profile-basic h2 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+        }
+
+        .profile-basic p {
+            margin: 0.25rem 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .profile-status {
+            margin-top: 1rem;
+        }
+
+        .details-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        .detail-card h3 {
+            margin: 0 0 1.5rem 0;
+            color: #333;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 500;
+            min-width: 80px;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 500;
+            text-align: right;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-avatar {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+
+            .info-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.25rem;
+            }
+
+            .info-value {
+                text-align: left;
+            }
+        }
+    </style>
+</body>
+</html>

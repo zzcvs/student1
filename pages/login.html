@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <img src="../images/logo.png" alt="Logo" class="login-logo">
+                <h2>学生管理系统</h2>
+                <p>请登录您的账户</p>
+            </div>
+            
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">用户类型</label>
+                    <select id="role" name="role" class="form-control" required>
+                        <option value="">请选择用户类型</option>
+                        <option value="admin">管理员</option>
+                        <option value="teacher">教师</option>
+                        <option value="student">学生</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="remember"> 记住我
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">登录</button>
+            </form>
+            
+            <div class="login-footer">
+                <p>还没有账户？ <a href="register.html">立即注册</a></p>
+                <p><a href="forgot-password.html">忘记密码？</a></p>
+                <p><a href="../index.html">返回首页</a></p>
+            </div>
+            
+            <div class="demo-accounts">
+                <h4>演示账户</h4>
+                <div class="demo-account">
+                    <strong>管理员：</strong> admin / admin123
+                </div>
+                <div class="demo-account">
+                    <strong>教师：</strong> teacher1 / teacher123
+                </div>
+                <div class="demo-account">
+                    <strong>学生：</strong> student1 / student123
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/login.js"></script>
+</body>
+</html>

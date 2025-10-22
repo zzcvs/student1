@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生名单 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/management.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../images/logo.png" alt="Logo" class="sidebar-logo">
+                <h3>教师面板</h3>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="teacher-dashboard.html">
+                    <i class="icon">📊</i> 仪表板
+                </a>
+                <a href="my-courses.html">
+                    <i class="icon">📚</i> 我的课程
+                </a>
+                <a href="grade-input.html">
+                    <i class="icon">📝</i> 成绩录入
+                </a>
+                <a href="student-list.html" class="active">
+                    <i class="icon">👨‍🎓</i> 学生名单
+                </a>
+                <a href="teaching-schedule.html">
+                    <i class="icon">📅</i> 教学安排
+                </a>
+                <a href="my-info.html">
+                    <i class="icon">👤</i> 个人信息
+                </a>
+                <a href="#" onclick="Auth.logout()">
+                    <i class="icon">🚪</i> 退出登录
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>学生名单</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="exportStudentList()">📊 导出名单</button>
+                </div>
+            </header>
+
+            <!-- 课程选择 -->
+            <section class="course-filter">
+                <div class="filter-card">
+                    <div class="filter-form">
+                        <div class="form-group">
+                            <label for="courseSelect">选择课程：</label>
+                            <select id="courseSelect" class="form-control" onchange="loadStudentList()">
+                                <option value="">请选择课程</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="searchInput" class="form-control" placeholder="搜索学生姓名或学号..." oninput="filterStudents()">
+                        </div>
+                        <div class="form-group">
+                            <select id="genderFilter" class="form-control" onchange="filterStudents()">
+                                <option value="">所有性别</option>
+                                <option value="男">男</option>
+                                <option value="女">女</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" onclick="resetFilters()">重置筛选</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 学生统计 -->
+            <section class="student-stats" id="studentStats" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3 id="totalStudents">0</h3>
+                            <p>学生总数</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👨</div>
+                        <div class="stat-info">
+                            <h3 id="maleCount">0</h3>
+                            <p>男学生</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👩</div>
+                        <div class="stat-info">
+                            <h3 id="femaleCount">0</h3>
+                            <p>女学生</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <h3 id="avgAge">0</h3>
+                            <p>平均年龄</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 学生列表 -->
+            <section class="student-list-section" id="studentListSection" style="display: none;">
+                <div class="list-container">
+                    <div class="list-header">
+                        <h3 id="courseTitle">学生名单</h3>
+                        <div class="list-actions">
+                            <button class="btn btn-info" onclick="toggleView()">
+                                <span id="viewToggle">📋 列表视图</span>
+                            </button>
+                            <button class="btn btn-success" onclick="printList()">🖨️ 打印名单</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 表格视图 -->
+                    <div class="table-view" id="tableView">
+                        <div class="table-container">
+                            <table class="table" id="studentsTable">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>学号</th>
+                                        <th>姓名</th>
+                                        <th>性别</th>
+                                        <th>年龄</th>
+                                        <th>联系电话</th>
+                                        <th>邮箱</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTableBody">
+                                    <!-- 学生数据 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- 卡片视图 -->
+                    <div class="card-view" id="cardView" style="display: none;">
+                        <div class="students-grid" id="studentsGrid">
+                            <!-- 学生卡片 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 学生详情模态框 -->
+    <div class="modal" id="studentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>学生详情</h3>
+                <button class="modal-close" onclick="hideStudentModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="studentDetails">
+                <!-- 学生详情内容 -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="hideStudentModal()">关闭</button>
+                <button type="button" class="btn btn-primary" onclick="viewStudentGrades()">查看成绩</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        let currentUser = null;
+        let teacherCourses = [];
+        let currentCourse = null;
+        let allStudents = [];
+        let filteredStudents = [];
+        let currentView = 'table';
+        let selectedStudent = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查用户权限
+            currentUser = Auth.getCurrentUser();
+            if (!currentUser || currentUser.role !== 'teacher') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // 初始化页面
+            initStudentListPage();
+            
+            // 加载教师课程
+            loadTeacherCourses();
+        });
+
+        function initStudentListPage() {
+            // 设置用户信息
+            document.getElementById('userName').textContent = currentUser.name;
+        }
+
+        function loadTeacherCourses() {
+            const allCourses = DataManager.courses.getAll();
+            const allTeachers = DataManager.teachers.getAll();
+            
+            // 找到当前教师
+            const teacherData = allTeachers.find(t => t.name === currentUser.name);
+            if (!teacherData) {
+                Utils.showMessage('未找到教师信息', 'error');
+                return;
+            }
+            
+            // 获取教师的课程
+            teacherCourses = allCourses.filter(c => c.teacherId === teacherData.id);
+            
+            // 填充课程选择器
+            const courseSelect = document.getElementById('courseSelect');
+            courseSelect.innerHTML = '<option value="">请选择课程</option>';
+            
+            teacherCourses.forEach(course => {
+                const option = new Option(course.courseName, course.id);
+                courseSelect.appendChild(option);
+            });
+        }
+
+        function loadStudentList() {
+            const courseId = document.getElementById('courseSelect').value;
+            
+            if (!courseId) {
+                document.getElementById('studentStats').style.display = 'none';
+                document.getElementById('studentListSection').style.display = 'none';
+                return;
+            }
+            
+            currentCourse = teacherCourses.find(c => c.id == courseId);
+            if (!currentCourse) {
+                Utils.showMessage('课程信息错误', 'error');
+                return;
+            }
+            
+            // 获取课程对应班级的学生
+            const allStudentsData = DataManager.students.getAll();
+            allStudents = allStudentsData.filter(s => s.classId === currentCourse.classId);
+            
+            if (allStudents.length === 0) {
+                Utils.showMessage('该课程暂无学生', 'error');
+                return;
+            }
+            
+            filteredStudents = [...allStudents];
+            
+            // 显示相关区域
+            document.getElementById('studentStats').style.display = 'block';
+            document.getElementById('studentListSection').style.display = 'block';
+            
+            // 更新标题
+            document.getElementById('courseTitle').textContent = `${currentCourse.courseName} - 学生名单`;
+            
+            // 渲染学生列表
+            renderStudentList();
+            updateStatistics();
+        }
+
+        function filterStudents() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const gender = document.getElementById('genderFilter').value;
+            
+            filteredStudents = allStudents.filter(student => {
+                const matchesSearch = !searchTerm || 
+                    student.name.toLowerCase().includes(searchTerm) ||
+                    student.studentId.toLowerCase().includes(searchTerm);
+                
+                const matchesGender = !gender || student.gender === gender;
+                
+                return matchesSearch && matchesGender;
+            });
+            
+            renderStudentList();
+            updateStatistics();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('genderFilter').value = '';
+            filteredStudents = [...allStudents];
+            renderStudentList();
+            updateStatistics();
+        }
+
+        function renderStudentList() {
+            if (currentView === 'table') {
+                renderTableView();
+            } else {
+                renderCardView();
+            }
+        }
+
+        function renderTableView() {
+            const tbody = document.getElementById('studentsTableBody');
+            
+            if (filteredStudents.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <div>暂无学生数据</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = filteredStudents.map((student, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${student.studentId}</td>
+                    <td>${student.name}</td>
+                    <td>${student.gender}</td>
+                    <td>${student.age}</td>
+                    <td>${student.phone || '-'}</td>
+                    <td>${student.email || '-'}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-info" onclick="showStudentDetails(${student.id})">详情</button>
+                            <button class="btn btn-sm btn-primary" onclick="viewGrades(${student.id})">成绩</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderCardView() {
+            const container = document.getElementById('studentsGrid');
+            
+            if (filteredStudents.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">👨‍🎓</div>
+                        <h3>暂无学生</h3>
+                        <p>当前筛选条件下没有找到学生</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = filteredStudents.map(student => `
+                <div class="student-card" onclick="showStudentDetails(${student.id})">
+                    <div class="student-avatar">
+                        <img src="../images/default-avatar.png" alt="头像">
+                    </div>
+                    <div class="student-info">
+                        <h4 class="student-name">${student.name}</h4>
+                        <p class="student-id">学号：${student.studentId}</p>
+                        <div class="student-meta">
+                            <span class="meta-item">${student.gender}</span>
+                            <span class="meta-item">${student.age}岁</span>
+                        </div>
+                        <div class="student-contact">
+                            <div class="contact-item">
+                                <span class="contact-label">电话：</span>
+                                <span class="contact-value">${student.phone || '未填写'}</span>
+                            </div>
+                            <div class="contact-item">
+                                <span class="contact-label">邮箱：</span>
+                                <span class="contact-value">${student.email || '未填写'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="student-actions">
+                        <button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); viewGrades(${student.id})">
+                            查看成绩
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStatistics() {
+            const total = filteredStudents.length;
+            const male = filteredStudents.filter(s => s.gender === '男').length;
+            const female = filteredStudents.filter(s => s.gender === '女').length;
+            const avgAge = total > 0 ? (filteredStudents.reduce((sum, s) => sum + s.age, 0) / total).toFixed(1) : 0;
+            
+            document.getElementById('totalStudents').textContent = total;
+            document.getElementById('maleCount').textContent = male;
+            document.getElementById('femaleCount').textContent = female;
+            document.getElementById('avgAge').textContent = avgAge;
+        }
+
+        function toggleView() {
+            const tableView = document.getElementById('tableView');
+            const cardView = document.getElementById('cardView');
+            const toggleBtn = document.getElementById('viewToggle');
+            
+            if (currentView === 'table') {
+                currentView = 'card';
+                tableView.style.display = 'none';
+                cardView.style.display = 'block';
+                toggleBtn.innerHTML = '📊 表格视图';
+                renderCardView();
+            } else {
+                currentView = 'table';
+                tableView.style.display = 'block';
+                cardView.style.display = 'none';
+                toggleBtn.innerHTML = '📋 卡片视图';
+                renderTableView();
+            }
+        }
+
+        function showStudentDetails(studentId) {
+            const student = allStudents.find(s => s.id === studentId);
+            if (!student) return;
+            
+            selectedStudent = student;
+            
+            // 获取学生成绩
+            const allGrades = DataManager.grades.getAll();
+            const studentGrades = allGrades.filter(g => g.studentId === studentId);
+            
+            // 获取班级信息
+            const allClasses = DataManager.classes.getAll();
+            const studentClass = allClasses.find(c => c.id === student.classId);
+            
+            document.getElementById('studentDetails').innerHTML = `
+                <div class="student-detail-content">
+                    <div class="detail-section">
+                        <h4>基本信息</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">学号：</span>
+                                <span class="detail-value">${student.studentId}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">姓名：</span>
+                                <span class="detail-value">${student.name}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">性别：</span>
+                                <span class="detail-value">${student.gender}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">年龄：</span>
+                                <span class="detail-value">${student.age}岁</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">班级：</span>
+                                <span class="detail-value">${studentClass ? studentClass.className : '未分配'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">联系电话：</span>
+                                <span class="detail-value">${student.phone || '未填写'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">邮箱：</span>
+                                <span class="detail-value">${student.email || '未填写'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4>成绩概况</h4>
+                        <div class="grade-summary">
+                            <div class="summary-item">
+                                <span class="summary-label">已修课程：</span>
+                                <span class="summary-value">${studentGrades.length}门</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">平均分：</span>
+                                <span class="summary-value">
+                                    ${studentGrades.length > 0 ? 
+                                        (studentGrades.reduce((sum, g) => sum + g.score, 0) / studentGrades.length).toFixed(1) : 
+                                        '暂无成绩'
+                                    }
+                                </span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">最高分：</span>
+                                <span class="summary-value">
+                                    ${studentGrades.length > 0 ? Math.max(...studentGrades.map(g => g.score)) : '暂无成绩'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('studentModal').classList.add('show');
+        }
+
+        function hideStudentModal() {
+            document.getElementById('studentModal').classList.remove('show');
+            selectedStudent = null;
+        }
+
+        function viewGrades(studentId) {
+            // 跳转到成绩查看页面，传递学生ID参数
+            window.location.href = `my-grades.html?studentId=${studentId}`;
+        }
+
+        function viewStudentGrades() {
+            if (selectedStudent) {
+                viewGrades(selectedStudent.id);
+            }
+        }
+
+        function exportStudentList() {
+            if (!currentCourse || filteredStudents.length === 0) {
+                Utils.showMessage('没有可导出的学生数据', 'error');
+                return;
+            }
+            
+            const exportData = filteredStudents.map((student, index) => ({
+                '序号': index + 1,
+                '学号': student.studentId,
+                '姓名': student.name,
+                '性别': student.gender,
+                '年龄': student.age,
+                '联系电话': student.phone || '',
+                '邮箱': student.email || ''
+            }));
+            
+            const headers = Object.keys(exportData[0]);
+            const csvContent = [
+                headers.join(','),
+                ...exportData.map(row => headers.map(header => `"${row[header]}"`).join(','))
+            ].join('\n');
+            
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `${currentCourse.courseName}_学生名单.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            Utils.showMessage('学生名单导出成功', 'success');
+        }
+
+        function printList() {
+            window.print();
+        }
+
+        // 模态框外部点击关闭
+        document.getElementById('studentModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideStudentModal();
+            }
+        });
+    </script>
+
+    <style>
+        .course-filter {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .filter-card {
+            padding: 1.5rem 2rem;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 2fr 2fr 1fr auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .student-stats {
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+        }
+
+        .stat-info h3 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        .stat-info p {
+            margin: 0;
+            color: #666;
+        }
+
+        .student-list-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .list-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem;
+        }
+
+        .student-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .student-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .student-avatar {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .student-avatar img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #667eea;
+        }
+
+        .student-name {
+            margin: 0 0 0.5rem 0;
+            color: #333;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .student-id {
+            margin: 0 0 1rem 0;
+            color: #666;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .student-meta {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .meta-item {
+            background: #e9ecef;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            color: #495057;
+        }
+
+        .student-contact {
+            margin-bottom: 1rem;
+        }
+
+        .contact-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.25rem 0;
+            font-size: 0.9rem;
+        }
+
+        .contact-label {
+            color: #666;
+        }
+
+        .contact-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .student-actions {
+            text-align: center;
+        }
+
+        .student-detail-content {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .detail-section {
+            margin-bottom: 2rem;
+        }
+
+        .detail-section h4 {
+            color: #333;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .detail-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: #333;
+        }
+
+        .grade-summary {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #666;
+        }
+
+        .summary-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+            grid-column: 1 / -1;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        @media print {
+            .sidebar,
+            .header-actions,
+            .list-actions,
+            .filter-card {
+                display: none !important;
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+                padding: 1rem !important;
+            }
+            
+            .student-card {
+                break-inside: avoid;
+                margin-bottom: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .list-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .list-actions {
+                justify-content: center;
+            }
+
+            .students-grid {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</body>
+</html>

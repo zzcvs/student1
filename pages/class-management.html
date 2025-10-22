@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级管理 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/management.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../images/logo.png" alt="Logo" class="sidebar-logo">
+                <h3>管理员面板</h3>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="admin-dashboard.html">
+                    <i class="icon">📊</i> 仪表板
+                </a>
+                <a href="student-management.html">
+                    <i class="icon">👨‍🎓</i> 学生管理
+                </a>
+                <a href="teacher-management.html">
+                    <i class="icon">👨‍🏫</i> 教师管理
+                </a>
+                <a href="class-management.html" class="active">
+                    <i class="icon">🏫</i> 班级管理
+                </a>
+                <a href="course-management.html">
+                    <i class="icon">📚</i> 课程管理
+                </a>
+                <a href="grade-management.html">
+                    <i class="icon">📝</i> 成绩管理
+                </a>
+                <a href="system-settings.html">
+                    <i class="icon">⚙️</i> 系统设置
+                </a>
+                <a href="reports.html">
+                    <i class="icon">📈</i> 统计报表
+                </a>
+                <a href="#" onclick="Auth.logout()">
+                    <i class="icon">🚪</i> 退出登录
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>班级管理</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="showAddModal()">
+                        ➕ 创建班级
+                    </button>
+                </div>
+            </header>
+
+            <!-- 搜索和筛选 -->
+            <section class="search-section">
+                <div class="search-form">
+                    <div class="form-group">
+                        <input type="text" id="searchInput" class="form-control" placeholder="搜索班级名称...">
+                    </div>
+                    <div class="form-group">
+                        <select id="gradeFilter" class="form-control">
+                            <option value="">所有年级</option>
+                            <option value="2024">2024级</option>
+                            <option value="2023">2023级</option>
+                            <option value="2022">2022级</option>
+                            <option value="2021">2021级</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <select id="statusFilter" class="form-control">
+                            <option value="">所有状态</option>
+                            <option value="active">正常</option>
+                            <option value="inactive">停用</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" onclick="resetFilters()">重置</button>
+                </div>
+            </section>
+
+            <!-- 班级列表 -->
+            <section class="data-section">
+                <div class="table-container">
+                    <table class="table" id="classesTable">
+                        <thead>
+                            <tr>
+                                <th>班级名称</th>
+                                <th>年级</th>
+                                <th>学生人数</th>
+                                <th>班主任</th>
+                                <th>创建时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="classesTableBody">
+                            <!-- 数据将通过JavaScript动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="pagination" id="pagination">
+                    <!-- 分页将通过JavaScript动态生成 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 添加/编辑班级模态框 -->
+    <div class="modal" id="classModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">创建班级</h3>
+                <button class="modal-close" onclick="hideModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="classForm">
+                    <input type="hidden" id="classId" name="id">
+                    
+                    <div class="form-group">
+                        <label for="className">班级名称 *</label>
+                        <input type="text" id="className" name="className" class="form-control" required>
+                        <small>例如：计算机科学与技术1班</small>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="classGrade">年级 *</label>
+                            <select id="classGrade" name="grade" class="form-control" required>
+                                <option value="">请选择年级</option>
+                                <option value="2024">2024级</option>
+                                <option value="2023">2023级</option>
+                                <option value="2022">2022级</option>
+                                <option value="2021">2021级</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="maxStudents">最大人数</label>
+                            <input type="number" id="maxStudents" name="maxStudents" class="form-control" min="1" max="100" value="30">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="classTeacher">班主任</label>
+                        <select id="classTeacher" name="teacherId" class="form-control">
+                            <option value="">请选择班主任</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="classDescription">班级描述</label>
+                        <textarea id="classDescription" name="description" class="form-control" rows="3" placeholder="班级简介或特色描述..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="hideModal()">取消</button>
+                <button type="button" class="btn btn-primary" onclick="saveClass()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 查看班级详情模态框 -->
+    <div class="modal" id="viewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>班级详情</h3>
+                <button class="modal-close" onclick="hideViewModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="class-details" id="classDetails">
+                    <!-- 班级详情将通过JavaScript动态加载 -->
+                </div>
+                
+                <div class="class-students">
+                    <h4>班级学生名单</h4>
+                    <div class="students-list" id="studentsList">
+                        <!-- 学生列表将通过JavaScript动态加载 -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="hideViewModal()">关闭</button>
+                <button type="button" class="btn btn-primary" onclick="manageStudents()">管理学生</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/class-management.js"></script>
+</body>
+</html>

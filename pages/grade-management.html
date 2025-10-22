@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成绩管理 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/management.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../images/logo.png" alt="Logo" class="sidebar-logo">
+                <h3>管理员面板</h3>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="admin-dashboard.html">
+                    <i class="icon">📊</i> 仪表板
+                </a>
+                <a href="student-management.html">
+                    <i class="icon">👨‍🎓</i> 学生管理
+                </a>
+                <a href="teacher-management.html">
+                    <i class="icon">👨‍🏫</i> 教师管理
+                </a>
+                <a href="class-management.html">
+                    <i class="icon">🏫</i> 班级管理
+                </a>
+                <a href="course-management.html">
+                    <i class="icon">📚</i> 课程管理
+                </a>
+                <a href="grade-management.html" class="active">
+                    <i class="icon">📝</i> 成绩管理
+                </a>
+                <a href="system-settings.html">
+                    <i class="icon">⚙️</i> 系统设置
+                </a>
+                <a href="reports.html">
+                    <i class="icon">📈</i> 统计报表
+                </a>
+                <a href="#" onclick="Auth.logout()">
+                    <i class="icon">🚪</i> 退出登录
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>成绩管理</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="showAddModal()">
+                        ➕ 录入成绩
+                    </button>
+                    <button class="btn btn-success" onclick="exportGrades()">
+                        📊 导出成绩
+                    </button>
+                </div>
+            </header>
+
+            <!-- 搜索和筛选 -->
+            <section class="search-section">
+                <div class="search-form">
+                    <div class="form-group">
+                        <input type="text" id="searchInput" class="form-control" placeholder="搜索学生姓名或学号...">
+                    </div>
+                    <div class="form-group">
+                        <select id="courseFilter" class="form-control">
+                            <option value="">所有课程</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <select id="semesterFilter" class="form-control">
+                            <option value="">所有学期</option>
+                            <option value="2024-1">2024年第1学期</option>
+                            <option value="2024-2">2024年第2学期</option>
+                            <option value="2025-1">2025年第1学期</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <select id="gradeRangeFilter" class="form-control">
+                            <option value="">所有成绩</option>
+                            <option value="excellent">优秀(90-100)</option>
+                            <option value="good">良好(80-89)</option>
+                            <option value="average">中等(70-79)</option>
+                            <option value="pass">及格(60-69)</option>
+                            <option value="fail">不及格(0-59)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" onclick="resetFilters()">重置</button>
+                </div>
+            </section>
+
+            <!-- 成绩统计 -->
+            <section class="stats-section">
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <h3 id="totalGrades">0</h3>
+                            <p>总成绩记录</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-info">
+                            <h3 id="avgScore">0</h3>
+                            <p>平均分</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-info">
+                            <h3 id="excellentRate">0%</h3>
+                            <p>优秀率</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <h3 id="passRate">0%</h3>
+                            <p>及格率</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 成绩列表 -->
+            <section class="data-section">
+                <div class="table-container">
+                    <table class="table" id="gradesTable">
+                        <thead>
+                            <tr>
+                                <th>学号</th>
+                                <th>学生姓名</th>
+                                <th>课程名称</th>
+                                <th>成绩</th>
+                                <th>等级</th>
+                                <th>学期</th>
+                                <th>录入时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gradesTableBody">
+                            <!-- 数据将通过JavaScript动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="pagination" id="pagination">
+                    <!-- 分页将通过JavaScript动态生成 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 添加/编辑成绩模态框 -->
+    <div class="modal" id="gradeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">录入成绩</h3>
+                <button class="modal-close" onclick="hideModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="gradeForm">
+                    <input type="hidden" id="gradeId" name="id">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gradeStudent">学生 *</label>
+                            <select id="gradeStudent" name="studentId" class="form-control" required>
+                                <option value="">请选择学生</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="gradeCourse">课程 *</label>
+                            <select id="gradeCourse" name="courseId" class="form-control" required>
+                                <option value="">请选择课程</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="gradeScore">成绩 *</label>
+                            <input type="number" id="gradeScore" name="score" class="form-control" min="0" max="100" required>
+                            <small>请输入0-100之间的分数</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="gradeSemester">学期 *</label>
+                            <select id="gradeSemester" name="semester" class="form-control" required>
+                                <option value="">请选择学期</option>
+                                <option value="2024-1">2024年第1学期</option>
+                                <option value="2024-2">2024年第2学期</option>
+                                <option value="2025-1">2025年第1学期</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="examType">考试类型</label>
+                            <select id="examType" name="examType" class="form-control">
+                                <option value="期末考试">期末考试</option>
+                                <option value="期中考试">期中考试</option>
+                                <option value="平时成绩">平时成绩</option>
+                                <option value="实验成绩">实验成绩</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="examDate">考试日期</label>
+                            <input type="date" id="examDate" name="examDate" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gradeRemark">备注</label>
+                        <textarea id="gradeRemark" name="remark" class="form-control" rows="2" placeholder="成绩备注信息..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="hideModal()">取消</button>
+                <button type="button" class="btn btn-primary" onclick="saveGrade()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 查看成绩详情模态框 -->
+    <div class="modal" id="viewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>成绩详情</h3>
+                <button class="modal-close" onclick="hideViewModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="grade-details" id="gradeDetails">
+                    <!-- 成绩详情将通过JavaScript动态加载 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="hideViewModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/grade-management.js"></script>
+</body>
+</html>

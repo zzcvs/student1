@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通知公告 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/announcements.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../images/logo.png" alt="Logo" class="sidebar-logo">
+                <h3>学生中心</h3>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="student-dashboard.html">
+                    <i class="icon">📊</i> 个人中心
+                </a>
+                <a href="my-grades.html">
+                    <i class="icon">📝</i> 我的成绩
+                </a>
+                <a href="course-schedule.html">
+                    <i class="icon">📅</i> 课程表
+                </a>
+                <a href="my-info.html">
+                    <i class="icon">👤</i> 个人信息
+                </a>
+                <a href="course-selection.html">
+                    <i class="icon">📚</i> 选课系统
+                </a>
+                <a href="announcements.html" class="active">
+                    <i class="icon">📢</i> 通知公告
+                </a>
+                <a href="#" onclick="Auth.logout()">
+                    <i class="icon">🚪</i> 退出登录
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>通知公告</h1>
+                <div class="header-actions">
+                    <select id="categoryFilter" class="form-control">
+                        <option value="">所有类型</option>
+                        <option value="academic">教务通知</option>
+                        <option value="exam">考试安排</option>
+                        <option value="activity">活动通知</option>
+                        <option value="system">系统公告</option>
+                    </select>
+                </div>
+            </header>
+
+            <!-- 重要通知 -->
+            <section class="important-notices">
+                <h2>🔥 重要通知</h2>
+                <div class="notice-list" id="importantNotices">
+                    <!-- 重要通知将通过JavaScript动态加载 -->
+                </div>
+            </section>
+
+            <!-- 最新通知 -->
+            <section class="latest-notices">
+                <h2>📢 最新通知</h2>
+                <div class="notice-list" id="latestNotices">
+                    <!-- 最新通知将通过JavaScript动态加载 -->
+                </div>
+            </section>
+
+            <!-- 历史通知 -->
+            <section class="history-notices">
+                <h2>📋 历史通知</h2>
+                <div class="notice-list" id="historyNotices">
+                    <!-- 历史通知将通过JavaScript动态加载 -->
+                </div>
+                <div class="text-center mt-3">
+                    <button class="btn btn-secondary" onclick="loadMoreNotices()">加载更多</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 通知详情模态框 -->
+    <div class="modal" id="noticeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="noticeTitle">通知标题</h3>
+                <button class="modal-close" onclick="hideNoticeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="notice-meta">
+                    <span class="notice-category" id="noticeCategory"></span>
+                    <span class="notice-date" id="noticeDate"></span>
+                    <span class="notice-author" id="noticeAuthor"></span>
+                </div>
+                <div class="notice-content" id="noticeContent">
+                    <!-- 通知内容 -->
+                </div>
+                <div class="notice-attachments" id="noticeAttachments">
+                    <!-- 附件列表 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="hideNoticeModal()">关闭</button>
+                <button type="button" class="btn btn-primary" onclick="markAsRead()">标记已读</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/announcements.js"></script>
+</body>
+</html>

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教学安排 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/schedule.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../images/logo.png" alt="Logo" class="sidebar-logo">
+                <h3>教师面板</h3>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="teacher-dashboard.html">
+                    <i class="icon">📊</i> 仪表板
+                </a>
+                <a href="my-courses.html">
+                    <i class="icon">📚</i> 我的课程
+                </a>
+                <a href="grade-input.html">
+                    <i class="icon">📝</i> 成绩录入
+                </a>
+                <a href="student-list.html">
+                    <i class="icon">👨‍🎓</i> 学生名单
+                </a>
+                <a href="teaching-schedule.html" class="active">
+                    <i class="icon">📅</i> 教学安排
+                </a>
+                <a href="my-info.html">
+                    <i class="icon">👤</i> 个人信息
+                </a>
+                <a href="#" onclick="Auth.logout()">
+                    <i class="icon">🚪</i> 退出登录
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>教学安排</h1>
+                <div class="header-actions">
+                    <select id="semesterSelect" class="form-control">
+                        <option value="2024-1">2024年第1学期</option>
+                        <option value="2024-2" selected>2024年第2学期</option>
+                        <option value="2025-1">2025年第1学期</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="exportSchedule()">📊 导出安排</button>
+                </div>
+            </header>
+
+            <!-- 教学概览 -->
+            <section class="teaching-overview">
+                <div class="overview-grid">
+                    <div class="overview-card">
+                        <div class="card-icon">📚</div>
+                        <div class="card-info">
+                            <h3 id="totalCourses">0</h3>
+                            <p>授课门数</p>
+                        </div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="card-icon">👥</div>
+                        <div class="card-info">
+                            <h3 id="totalStudents">0</h3>
+                            <p>学生总数</p>
+                        </div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="card-icon">⏰</div>
+                        <div class="card-info">
+                            <h3 id="weeklyHours">0</h3>
+                            <p>周课时数</p>
+                        </div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="card-icon">🏫</div>
+                        <div class="card-info">
+                            <h3 id="totalClasses">0</h3>
+                            <p>授课班级</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 课程表 -->
+            <section class="schedule-section">
+                <div class="schedule-container">
+                    <div class="schedule-header">
+                        <h3>我的课程表</h3>
+                        <div class="schedule-actions">
+                            <button class="btn btn-secondary" onclick="changeWeek(-1)">← 上一周</button>
+                            <span class="week-info" id="weekInfo">第1周</span>
+                            <button class="btn btn-secondary" onclick="changeWeek(1)">下一周 →</button>
+                        </div>
+                    </div>
+                    
+                    <table class="schedule-table" id="scheduleTable">
+                        <thead>
+                            <tr>
+                                <th class="time-header">时间</th>
+                                <th>周一</th>
+                                <th>周二</th>
+                                <th>周三</th>
+                                <th>周四</th>
+                                <th>周五</th>
+                                <th>周六</th>
+                                <th>周日</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleBody">
+                            <!-- 课程表内容 -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 课程详情 -->
+            <section class="courses-detail">
+                <div class="detail-container">
+                    <h3>课程详情</h3>
+                    <div class="courses-list" id="coursesList">
+                        <!-- 课程详情列表 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 教学任务 -->
+            <section class="teaching-tasks">
+                <div class="tasks-container">
+                    <h3>教学任务</h3>
+                    <div class="tasks-grid">
+                        <div class="task-card">
+                            <div class="task-header">
+                                <h4>📝 成绩录入</h4>
+                                <span class="task-status pending">待完成</span>
+                            </div>
+                            <div class="task-content">
+                                <p>期中考试成绩录入截止时间：2024年11月15日</p>
+                                <div class="task-progress">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 60%"></div>
+                                    </div>
+                                    <span class="progress-text">60% 完成</span>
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="btn btn-sm btn-primary" onclick="goToGradeInput()">去录入</button>
+                            </div>
+                        </div>
+                        
+                        <div class="task-card">
+                            <div class="task-header">
+                                <h4>📋 教学计划</h4>
+                                <span class="task-status completed">已完成</span>
+                            </div>
+                            <div class="task-content">
+                                <p>本学期教学计划制定和提交</p>
+                                <div class="task-progress">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 100%"></div>
+                                    </div>
+                                    <span class="progress-text">100% 完成</span>
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="btn btn-sm btn-secondary" disabled>已完成</button>
+                            </div>
+                        </div>
+                        
+                        <div class="task-card">
+                            <div class="task-header">
+                                <h4>📊 教学评估</h4>
+                                <span class="task-status upcoming">即将开始</span>
+                            </div>
+                            <div class="task-content">
+                                <p>学期末教学质量评估和总结</p>
+                                <div class="task-progress">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 0%"></div>
+                                    </div>
+                                    <span class="progress-text">0% 完成</span>
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="btn btn-sm btn-info">查看详情</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script>
+        let currentUser = null;
+        let teacherCourses = [];
+        let currentWeek = 0;
+        let scheduleData = [];
+
+        // 时间段配置
+        const timeSlots = [
+            { period: 1, time: '08:00-08:45', label: '第1节' },
+            { period: 2, time: '08:55-09:40', label: '第2节' },
+            { period: 3, time: '10:00-10:45', label: '第3节' },
+            { period: 4, time: '10:55-11:40', label: '第4节' },
+            { period: 5, time: '14:00-14:45', label: '第5节' },
+            { period: 6, time: '14:55-15:40', label: '第6节' },
+            { period: 7, time: '16:00-16:45', label: '第7节' },
+            { period: 8, time: '16:55-17:40', label: '第8节' },
+            { period: 9, time: '19:00-19:45', label: '第9节' },
+            { period: 10, time: '19:55-20:40', label: '第10节' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查用户权限
+            currentUser = Auth.getCurrentUser();
+            if (!currentUser || currentUser.role !== 'teacher') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // 初始化页面
+            initTeachingSchedulePage();
+            
+            // 绑定事件
+            bindEvents();
+            
+            // 加载数据
+            loadTeachingData();
+        });
+
+        function initTeachingSchedulePage() {
+            updateWeekInfo();
+        }
+
+        function bindEvents() {
+            document.getElementById('semesterSelect').addEventListener('change', loadTeachingData);
+        }
+
+        function loadTeachingData() {
+            const allCourses = DataManager.courses.getAll();
+            const allTeachers = DataManager.teachers.getAll();
+            const allStudents = DataManager.students.getAll();
+            const allClasses = DataManager.classes.getAll();
+            
+            // 找到当前教师
+            const teacherData = allTeachers.find(t => t.name === currentUser.name);
+            if (!teacherData) {
+                Utils.showMessage('未找到教师信息', 'error');
+                return;
+            }
+            
+            // 获取教师的课程
+            teacherCourses = allCourses.filter(c => c.teacherId === teacherData.id);
+            
+            // 为每个课程添加班级和学生信息
+            teacherCourses.forEach(course => {
+                const courseClass = allClasses.find(c => c.id === course.classId);
+                const classStudents = allStudents.filter(s => s.classId === course.classId);
+                
+                course.className = courseClass ? courseClass.className : '未知班级';
+                course.studentCount = classStudents.length;
+            });
+            
+            // 生成课程表数据
+            generateScheduleData();
+            
+            // 更新概览数据
+            updateOverview();
+            
+            // 渲染课程表
+            renderSchedule();
+            
+            // 渲染课程详情
+            renderCoursesDetail();
+        }
+
+        function generateScheduleData() {
+            scheduleData = [];
+            
+            // 为每个课程生成课程表安排
+            teacherCourses.forEach((course, index) => {
+                // 模拟课程安排：每门课程一周2次课
+                const arrangements = [
+                    { dayOfWeek: (index % 5) + 1, period: (index % 4) + 1 },
+                    { dayOfWeek: (index % 5) + 1, period: (index % 4) + 3 }
+                ];
+                
+                arrangements.forEach(arr => {
+                    scheduleData.push({
+                        courseId: course.id,
+                        courseName: course.courseName,
+                        className: course.className,
+                        classroom: `教学楼${Math.floor(Math.random() * 3) + 1}-${Math.floor(Math.random() * 20) + 101}`,
+                        dayOfWeek: arr.dayOfWeek,
+                        period: arr.period,
+                        weeks: '1-16周'
+                    });
+                });
+            });
+        }
+
+        function updateOverview() {
+            const totalCourses = teacherCourses.length;
+            const totalStudents = teacherCourses.reduce((sum, course) => sum + course.studentCount, 0);
+            const weeklyHours = scheduleData.length * 2; // 每节课2课时
+            const totalClasses = new Set(teacherCourses.map(c => c.classId)).size;
+            
+            document.getElementById('totalCourses').textContent = totalCourses;
+            document.getElementById('totalStudents').textContent = totalStudents;
+            document.getElementById('weeklyHours').textContent = weeklyHours;
+            document.getElementById('totalClasses').textContent = totalClasses;
+        }
+
+        function updateWeekInfo() {
+            const today = new Date();
+            const weekStart = new Date(today);
+            weekStart.setDate(today.getDate() - today.getDay() + 1 + (currentWeek * 7));
+            
+            const weekNumber = getWeekNumber(weekStart);
+            document.getElementById('weekInfo').textContent = `第${weekNumber}周`;
+        }
+
+        function getWeekNumber(date) {
+            const semesterStart = new Date(2024, 8, 1); // 9月1日
+            const diffTime = date.getTime() - semesterStart.getTime();
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return Math.ceil(diffDays / 7);
+        }
+
+        function changeWeek(offset) {
+            currentWeek += offset;
+            updateWeekInfo();
+            // 这里可以根据需要更新课程表显示
+        }
+
+        function renderSchedule() {
+            const tbody = document.getElementById('scheduleBody');
+            
+            tbody.innerHTML = timeSlots.map(slot => {
+                const row = `
+                    <tr>
+                        <td class="time-cell">
+                            <div class="time-period">${slot.label}</div>
+                            <div class="time-range">${slot.time}</div>
+                        </td>
+                        ${[1, 2, 3, 4, 5, 6, 7].map(day => {
+                            const course = scheduleData.find(c => 
+                                c.dayOfWeek === day && c.period === slot.period
+                            );
+                            
+                            if (course) {
+                                return `
+                                    <td class="course-cell">
+                                        <div class="course-info">
+                                            <div class="course-name">${course.courseName}</div>
+                                            <div class="course-class">${course.className}</div>
+                                            <div class="course-location">${course.classroom}</div>
+                                        </div>
+                                    </td>
+                                `;
+                            } else {
+                                return '<td class="empty-cell"></td>';
+                            }
+                        }).join('')}
+                    </tr>
+                `;
+                return row;
+            }).join('');
+        }
+
+        function renderCoursesDetail() {
+            const container = document.getElementById('coursesList');
+            
+            if (teacherCourses.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无课程安排</div>';
+                return;
+            }
+            
+            container.innerHTML = teacherCourses.map(course => `
+                <div class="course-detail-card">
+                    <div class="course-header">
+                        <h4>${course.courseName}</h4>
+                        <span class="course-type">${course.courseType || '必修'}</span>
+                    </div>
+                    <div class="course-info">
+                        <div class="info-row">
+                            <span class="info-label">课程号：</span>
+                            <span class="info-value">${course.courseId}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">授课班级：</span>
+                            <span class="info-value">${course.className}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">学生人数：</span>
+                            <span class="info-value">${course.studentCount}人</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">学分：</span>
+                            <span class="info-value">${course.credits}学分</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">课时：</span>
+                            <span class="info-value">${course.hours || 32}课时</span>
+                        </div>
+                    </div>
+                    <div class="course-actions">
+                        <button class="btn btn-sm btn-primary" onclick="viewStudents(${course.id})">学生名单</button>
+                        <button class="btn btn-sm btn-success" onclick="inputGrades(${course.id})">录入成绩</button>
+                        <button class="btn btn-sm btn-info" onclick="viewSchedule(${course.id})">查看安排</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewStudents(courseId) {
+            window.location.href = `student-list.html?courseId=${courseId}`;
+        }
+
+        function inputGrades(courseId) {
+            window.location.href = `grade-input.html?courseId=${courseId}`;
+        }
+
+        function viewSchedule(courseId) {
+            const course = teacherCourses.find(c => c.id === courseId);
+            if (course) {
+                Utils.showMessage(`${course.courseName} 的详细安排功能开发中...`, 'info');
+            }
+        }
+
+        function goToGradeInput() {
+            window.location.href = 'grade-input.html';
+        }
+
+        function exportSchedule() {
+            if (teacherCourses.length === 0) {
+                Utils.showMessage('没有可导出的教学安排', 'error');
+                return;
+            }
+            
+            const exportData = teacherCourses.map(course => ({
+                '课程名称': course.courseName,
+                '课程号': course.courseId,
+                '课程类型': course.courseType || '必修',
+                '授课班级': course.className,
+                '学生人数': course.studentCount,
+                '学分': course.credits,
+                '课时': course.hours || 32,
+                '学期': document.getElementById('semesterSelect').value
+            }));
+            
+            const headers = Object.keys(exportData[0]);
+            const csvContent = [
+                headers.join(','),
+                ...exportData.map(row => headers.map(header => `"${row[header]}"`).join(','))
+            ].join('\n');
+            
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `${currentUser.name}_教学安排.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            Utils.showMessage('教学安排导出成功', 'success');
+        }
+    </script>
+
+    <style>
+        .teaching-overview {
+            margin-bottom: 2rem;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .overview-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+        }
+
+        .card-info h3 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        .card-info p {
+            margin: 0;
+            color: #666;
+        }
+
+        .schedule-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .schedule-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .schedule-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .week-info {
+            font-weight: 600;
+            color: #667eea;
+            padding: 0 1rem;
+        }
+
+        .courses-detail {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .detail-container {
+            padding: 2rem;
+        }
+
+        .detail-container h3 {
+            margin-bottom: 1.5rem;
+            color: #333;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        .courses-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .course-detail-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .course-detail-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .course-header h4 {
+            margin: 0;
+            color: #333;
+            flex: 1;
+        }
+
+        .course-type {
+            background: #667eea;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-left: 1rem;
+        }
+
+        .course-info {
+            margin-bottom: 1rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.25rem 0;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .course-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .teaching-tasks {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .tasks-container {
+            padding: 2rem;
+        }
+
+        .tasks-container h3 {
+            margin-bottom: 1.5rem;
+            color: #333;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .task-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .task-header h4 {
+            margin: 0;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .task-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .task-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .task-status.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .task-status.upcoming {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .task-content {
+            margin-bottom: 1rem;
+        }
+
+        .task-content p {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .task-progress {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: #666;
+            min-width: 60px;
+        }
+
+        .task-actions {
+            text-align: right;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .schedule-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .schedule-actions {
+                justify-content: center;
+            }
+
+            .courses-list {
+                grid-template-columns: 1fr;
+            }
+
+            .tasks-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .course-actions {
+                justify-content: center;
+            }
+
+            .overview-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</body>
+</html>

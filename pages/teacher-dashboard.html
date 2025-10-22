@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教师工作台 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../images/logo.png" alt="Logo" class="sidebar-logo">
+                <h3>教师工作台</h3>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="teacher-dashboard.html" class="active">
+                    <i class="icon">📊</i> 工作台
+                </a>
+                <a href="my-courses.html">
+                    <i class="icon">📚</i> 我的课程
+                </a>
+                <a href="grade-input.html">
+                    <i class="icon">📝</i> 成绩录入
+                </a>
+                <a href="student-list.html">
+                    <i class="icon">👨‍🎓</i> 学生名单
+                </a>
+                <a href="teaching-schedule.html">
+                    <i class="icon">📅</i> 教学安排
+                </a>
+                <a href="teacher-profile.html">
+                    <i class="icon">👤</i> 个人信息
+                </a>
+                <a href="#" onclick="Auth.logout()">
+                    <i class="icon">🚪</i> 退出登录
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>教师工作台</h1>
+                <div class="user-info">
+                    <span>欢迎，<span id="userName">老师</span></span>
+                    <span class="current-time" id="currentTime"></span>
+                </div>
+            </header>
+
+            <!-- 快速统计 -->
+            <section class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-info">
+                        <h3 id="myCourses">0</h3>
+                        <p>我的课程</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍🎓</div>
+                    <div class="stat-info">
+                        <h3 id="myStudents">0</h3>
+                        <p>教授学生</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-info">
+                        <h3 id="pendingGrades">0</h3>
+                        <p>待录成绩</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-info">
+                        <h3 id="avgScore">0</h3>
+                        <p>平均分</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 今日课程 -->
+            <section class="today-courses">
+                <h2>今日课程安排</h2>
+                <div class="course-schedule" id="todaySchedule">
+                    <div class="schedule-item">
+                        <div class="time">08:00-09:40</div>
+                        <div class="course-info">
+                            <h4>高等数学</h4>
+                            <p>计算机科学与技术1班 | 教学楼A101</p>
+                        </div>
+                        <div class="status">进行中</div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="time">10:00-11:40</div>
+                        <div class="course-info">
+                            <h4>线性代数</h4>
+                            <p>软件工程1班 | 教学楼A102</p>
+                        </div>
+                        <div class="status">即将开始</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 快速操作 -->
+            <section class="quick-actions">
+                <h2>快速操作</h2>
+                <div class="action-grid">
+                    <a href="grade-input.html" class="action-card">
+                        <div class="action-icon">📝</div>
+                        <h4>录入成绩</h4>
+                        <p>为学生录入考试成绩</p>
+                    </a>
+                    <a href="student-list.html" class="action-card">
+                        <div class="action-icon">👥</div>
+                        <h4>查看学生</h4>
+                        <p>查看所教学生信息</p>
+                    </a>
+                    <a href="course-materials.html" class="action-card">
+                        <div class="action-icon">📄</div>
+                        <h4>课程资料</h4>
+                        <p>管理教学资料</p>
+                    </a>
+                    <a href="attendance.html" class="action-card">
+                        <div class="action-icon">✅</div>
+                        <h4>考勤管理</h4>
+                        <p>学生出勤统计</p>
+                    </a>
+                </div>
+            </section>
+
+            <!-- 最近成绩 -->
+            <section class="recent-grades">
+                <h2>最近录入成绩</h2>
+                <div class="grades-table">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>学生姓名</th>
+                                <th>课程</th>
+                                <th>成绩</th>
+                                <th>录入时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentGradesBody">
+                            <tr>
+                                <td>李小明</td>
+                                <td>高等数学</td>
+                                <td>85</td>
+                                <td>2024-03-15</td>
+                            </tr>
+                            <tr>
+                                <td>王小红</td>
+                                <td>高等数学</td>
+                                <td>92</td>
+                                <td>2024-03-15</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/teacher-dashboard.js"></script>
+</body>
+</html>

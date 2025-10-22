@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生中心 - 学生管理系统</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../images/logo.png" alt="Logo" class="sidebar-logo">
+                <h3>学生中心</h3>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="student-dashboard.html" class="active">
+                    <i class="icon">📊</i> 个人中心
+                </a>
+                <a href="my-grades.html">
+                    <i class="icon">📝</i> 我的成绩
+                </a>
+                <a href="course-schedule.html">
+                    <i class="icon">📅</i> 课程表
+                </a>
+                <a href="my-info.html">
+                    <i class="icon">👤</i> 个人信息
+                </a>
+                <a href="course-selection.html">
+                    <i class="icon">📚</i> 选课系统
+                </a>
+                <a href="announcements.html">
+                    <i class="icon">📢</i> 通知公告
+                </a>
+                <a href="#" onclick="Auth.logout()">
+                    <i class="icon">🚪</i> 退出登录
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>学生个人中心</h1>
+                <div class="user-info">
+                    <span>欢迎，<span id="userName">同学</span></span>
+                    <span class="current-time" id="currentTime"></span>
+                </div>
+            </header>
+
+            <!-- 个人信息卡片 -->
+            <section class="student-info-card">
+                <div class="card">
+                    <div class="student-avatar">
+                        <div class="avatar-placeholder">👨‍🎓</div>
+                    </div>
+                    <div class="student-details">
+                        <h3 id="studentName">学生姓名</h3>
+                        <p><strong>学号：</strong><span id="studentId">-</span></p>
+                        <p><strong>班级：</strong><span id="studentClass">-</span></p>
+                        <p><strong>专业：</strong><span id="studentMajor">-</span></p>
+                        <p><strong>年级：</strong><span id="studentGrade">-</span></p>
+                    </div>
+                    <div class="academic-stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="gpa">0.0</span>
+                            <span class="stat-label">GPA</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="totalCredits">0</span>
+                            <span class="stat-label">总学分</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="completedCourses">0</span>
+                            <span class="stat-label">已修课程</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 今日课程 -->
+            <section class="today-courses">
+                <h2>今日课程</h2>
+                <div class="course-schedule" id="todaySchedule">
+                    <div class="schedule-item">
+                        <div class="time">08:00-09:40</div>
+                        <div class="course-info">
+                            <h4>高等数学</h4>
+                            <p>张老师 | 教学楼A101</p>
+                        </div>
+                        <div class="status completed">已结束</div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="time">10:00-11:40</div>
+                        <div class="course-info">
+                            <h4>大学英语</h4>
+                            <p>李老师 | 教学楼B201</p>
+                        </div>
+                        <div class="status current">进行中</div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="time">14:00-15:40</div>
+                        <div class="course-info">
+                            <h4>程序设计基础</h4>
+                            <p>王老师 | 实验楼C301</p>
+                        </div>
+                        <div class="status upcoming">即将开始</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 最近成绩 -->
+            <section class="recent-grades">
+                <h2>最近成绩</h2>
+                <div class="grades-overview">
+                    <div class="grade-item">
+                        <div class="course-name">高等数学</div>
+                        <div class="grade-score excellent">85</div>
+                        <div class="grade-date">2024-03-15</div>
+                    </div>
+                    <div class="grade-item">
+                        <div class="course-name">大学英语</div>
+                        <div class="grade-score excellent">92</div>
+                        <div class="grade-date">2024-03-12</div>
+                    </div>
+                    <div class="grade-item">
+                        <div class="course-name">程序设计基础</div>
+                        <div class="grade-score good">78</div>
+                        <div class="grade-date">2024-03-10</div>
+                    </div>
+                </div>
+                <div class="text-center mt-2">
+                    <a href="my-grades.html" class="btn btn-primary">查看全部成绩</a>
+                </div>
+            </section>
+
+            <!-- 通知公告 */
+            <section class="announcements">
+                <h2>最新通知</h2>
+                <div class="announcement-list">
+                    <div class="announcement-item">
+                        <div class="announcement-title">关于期末考试安排的通知</div>
+                        <div class="announcement-date">2024-03-20</div>
+                    </div>
+                    <div class="announcement-item">
+                        <div class="announcement-title">选课系统开放通知</div>
+                        <div class="announcement-date">2024-03-18</div>
+                    </div>
+                    <div class="announcement-item">
+                        <div class="announcement-title">学生信息核对通知</div>
+                        <div class="announcement-date">2024-03-15</div>
+                    </div>
+                </div>
+                <div class="text-center mt-2">
+                    <a href="announcements.html" class="btn btn-secondary">查看更多</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/student-dashboard.js"></script>
+</body>
+</html>
